@@ -20,28 +20,28 @@
       "label": "实现安全环境",
       "count": 22,
       "weight": "20–25%",
-      "topics": "Entra、托管身份、最小权限、TDE、Always Encrypted、Private Link、RLS、掩码、审计与 Ledger"
+      "topics": "Entra、对象级权限 T-SQL、TDE、Always Encrypted、Private Link、RLS、Ledger、对称密钥、Change Tracking 与 CDC"
     },
     {
       "id": "performance",
       "label": "监视、配置与优化数据库",
       "count": 22,
       "weight": "20–25%",
-      "topics": "Query Store、基线、DMV、阻塞、Extended Events、watcher、索引、统计信息、IQP 与完整性"
+      "topics": "Query Store、基线、DMV、阻塞、执行计划、统计信息、索引、PSP、MAXDOP 与完整性检查"
     },
     {
       "id": "automation",
       "label": "配置与管理任务自动化",
       "count": 16,
       "weight": "15–20%",
-      "topics": "Agent、Elastic Jobs、动态目标、UTC 调度、Bicep、部署失败、幂等与作业诊断"
+      "topics": "Agent、Elastic Jobs 目标/凭据与幂等、UTC、Bicep parent、Azure CLI 部署排障、Azure PowerShell 入池"
     },
     {
       "id": "recovery",
       "label": "规划与配置高可用和灾难恢复",
       "count": 22,
       "weight": "20–25%",
-      "topics": "RPO/RTO、备份链、PITR、LTR、故障转移组、异地复制、AG、FCI、日志传送与恢复演练"
+      "topics": "RPO/RTO、备份链、PITR/STOPAT、LTR、COPY_ONLY/URL 备份、故障转移组、AG、FCI 与日志传送"
     }
   ],
   "questions": [
@@ -52,7 +52,7 @@
       "options": [
         {
           "id": "A",
-          "text": "Azure Blob Storage"
+          "text": "Azure SQL Database 配合 Elastic Jobs"
         },
         {
           "id": "B",
@@ -60,11 +60,11 @@
         },
         {
           "id": "C",
-          "text": "Azure SQL Database 单库"
+          "text": "SQL Server on Azure VM 配合自动修补"
         },
         {
           "id": "D",
-          "text": "SQL Server on Azure VM"
+          "text": "Azure SQL Database 的单服务器弹性池"
         }
       ],
       "correct": [
@@ -72,10 +72,10 @@
       ],
       "explanation": "先识别实例依赖，再判断托管程度；本题优先选择 MI，并另行检查具体功能限制。",
       "optionExplanations": {
-        "A": "是对象存储，不能运行该关系数据库应用。",
+        "A": "能另行设计自动任务，但不能原样保留实例级 Agent 和跨库依赖。",
         "B": "提供实例级兼容能力，适合此类迁移。",
-        "C": "不能直接照搬实例内跨库与 Agent 依赖。",
-        "D": "可实现兼容，但需承担更多实例与 OS 维护。"
+        "C": "兼容性高，但仍保留 VM 与实例管理责任。",
+        "D": "弹性池共享计算资源，不把独立数据库变成托管实例。"
       },
       "references": [
         {
@@ -130,19 +130,19 @@
       "options": [
         {
           "id": "A",
-          "text": "为每个库固定配置峰值算力"
+          "text": "为每个租户库按峰值单独预配 vCore"
         },
         {
           "id": "B",
-          "text": "弹性池"
+          "text": "同一逻辑服务器上的弹性池"
         },
         {
           "id": "C",
-          "text": "只延长备份保留期"
+          "text": "将每个租户库分别迁到 Business Critical"
         },
         {
           "id": "D",
-          "text": "将每个库改为只读副本"
+          "text": "为每个租户库增加异地只读副本"
         }
       ],
       "correct": [
@@ -150,10 +150,10 @@
       ],
       "explanation": "错峰负载适合评估弹性池，但需要验证总资源预算和每个库的资源上限。",
       "optionExplanations": {
-        "A": "会保留题设希望减少的闲置容量。",
+        "A": "可隔离容量，但会保留峰值错开时的闲置资源。",
         "B": "多个数据库共享资源预算并允许设置单库限制。",
-        "C": "不改变计算资源分配。",
-        "D": "不满足租户的写入需求。"
+        "C": "改变性能层级，不共享这些租户库的计算预算。",
+        "D": "主要服务读扩展与灾备，不解决写负载的共享预算。"
       },
       "references": [
         {
@@ -169,19 +169,19 @@
       "options": [
         {
           "id": "A",
-          "text": "只添加异地副本"
+          "text": "General Purpose 预配计算并保留相同 vCore"
         },
         {
           "id": "B",
-          "text": "Serverless 并配置自动暂停"
+          "text": "General Purpose Serverless，启用自动暂停"
         },
         {
           "id": "C",
-          "text": "只配置长期保留"
+          "text": "General Purpose 弹性池并让该库无连接"
         },
         {
           "id": "D",
-          "text": "始终预配最大 vCore"
+          "text": "Business Critical 预配计算并定时缩容"
         }
       ],
       "correct": [
@@ -189,10 +189,10 @@
       ],
       "explanation": "自动暂停依赖服务层级、配置和连接活动；暂停后存储费用仍可能产生。",
       "optionExplanations": {
-        "A": "主要服务灾备和读取，不负责空闲暂停。",
+        "A": "不会因数据库空闲而自动暂停计算。",
         "B": "按需求伸缩，满足条件时暂停计算。",
-        "C": "LTR 不控制空闲计算计费。",
-        "D": "无法利用题设的长期空闲。"
+        "C": "池资源仍被预留，无连接不等于单库计算自动暂停。",
+        "D": "不是题设的空闲自动暂停选项。"
       },
       "references": [
         {
@@ -204,35 +204,35 @@
     {
       "id": "Q05",
       "domainId": "platform",
-      "stem": "规划将 SQL Server 迁入 Azure。正式选择在线迁移工具前，必须明确哪些输入？（选择两项）",
+      "stem": "准备把 SQL Server 迁入 Azure。以下关于迁移方案的判断，哪些正确？（选择两项）",
       "options": [
         {
           "id": "A",
-          "text": "只看数据库文件名"
+          "text": "源库兼容级别与目标相同，就无需检查实例级依赖"
         },
         {
           "id": "B",
-          "text": "可接受的停写窗口及验证要求"
+          "text": "在线同步仍需设计最终切换、写入边界与应用验证"
         },
         {
           "id": "C",
-          "text": "假定任意 .bak 都可直接还原到 SQL Database"
+          "text": "把原生 .bak 上传后就能直接还原到任意 SQL Database 单库"
         },
         {
           "id": "D",
-          "text": "源版本、数据库特性和目标兼容性"
+          "text": "目标平台、源版本与停写窗口共同影响迁移路径"
         }
       ],
       "correct": [
         "B",
         "D"
       ],
-      "explanation": "迁移选型需同时考虑兼容性与停机目标；先评估，再演练数据与应用验证。",
+      "explanation": "迁移题先检查目标平台、版本与实例依赖，再判断数据同步、最终切换和验证。不要把在线同步等同于零切换工作，也不要把不同 Azure SQL 产品的备份接口混用。",
       "optionExplanations": {
-        "A": "文件名不能说明兼容性与停机要求。",
-        "B": "决定同步、切换和验收安排。",
-        "C": "SQL Database 不提供任意原生 .bak 还原路径。",
-        "D": "这些影响目标平台与迁移路径。"
+        "A": "兼容级别不覆盖 Agent、跨库调用等所有实例依赖。",
+        "B": "同步阶段不能替代切换和验收。",
+        "C": "SQL Database 不提供任意原生 .bak 的直接还原路径。",
+        "D": "兼容性及停机约束必须一起评估。"
       },
       "references": [
         {
@@ -248,19 +248,19 @@
       "options": [
         {
           "id": "A",
-          "text": "Azure SQL Database 单库"
+          "text": "SQL Server enabled by Azure Arc，仅注册既有 SQL Server"
         },
         {
           "id": "B",
-          "text": "只创建存储账户"
+          "text": "Azure SQL Managed Instance，部署到 Azure 虚拟网络"
         },
         {
           "id": "C",
-          "text": "仅安装 SSMS"
+          "text": "SQL Server on Azure VM，接入 Azure Arc 管理"
         },
         {
           "id": "D",
-          "text": "Azure Arc-enabled data services"
+          "text": "SQL Managed Instance enabled by Azure Arc"
         }
       ],
       "correct": [
@@ -268,9 +268,9 @@
       ],
       "explanation": "Arc 数据服务适用于此类混合部署；仍需确认支持矩阵、基础设施责任和生命周期。",
       "optionExplanations": {
-        "A": "是 Azure 托管服务，不能直接安装到自有集群。",
-        "B": "不能由此获得数据库引擎。",
-        "C": "SSMS 是管理客户端，不是数据服务。",
+        "A": "连接管理既有 SQL Server，不等于在 Kubernetes 部署托管 SQL 数据服务。",
+        "B": "是 Azure 区域内托管实例，不安装到自有 Kubernetes。",
+        "C": "运行位置与基础设施不符合自有 Kubernetes 的要求。",
         "D": "可在所选 Kubernetes 基础设施上运行相关数据服务。"
       },
       "references": [
@@ -283,39 +283,39 @@
     {
       "id": "Q07",
       "domainId": "security",
-      "stem": "报表用户只需读取 dbo.MonthlySales 视图。哪种授权最符合最小权限？",
+      "stem": "数据库用户已加入自定义角色 report_role。该角色只允许读取 dbo.MonthlySales 视图，不应获得其他表或视图的读取权限。哪条授权符合要求？",
       "options": [
         {
           "id": "A",
-          "text": "加入 db_owner"
+          "text": "`ALTER ROLE db_datareader ADD MEMBER report_role;`"
         },
         {
           "id": "B",
-          "text": "创建专用角色并仅授予该视图 SELECT"
+          "text": "`GRANT SELECT ON OBJECT::dbo.MonthlySales TO report_role;`"
         },
         {
           "id": "C",
-          "text": "授予逻辑服务器管理员权限"
+          "text": "`GRANT SELECT ON SCHEMA::dbo TO report_role;`"
         },
         {
           "id": "D",
-          "text": "加入 db_datawriter"
+          "text": "`GRANT EXECUTE ON OBJECT::dbo.MonthlySales TO report_role;`"
         }
       ],
       "correct": [
         "B"
       ],
-      "explanation": "将权限授予业务角色，再管理成员；避免用管理员角色解决普通读取需求。",
+      "explanation": "先看权限作用域：只读一个视图应授予对象级 SELECT。db_datareader 和架构级 SELECT 都超出题设范围。",
       "optionExplanations": {
-        "A": "拥有远超读取视图的权限。",
-        "B": "权限范围与职责相符。",
-        "C": "扩大到管理边界之外。",
-        "D": "提供写能力且不能准确表达读取需求。"
+        "A": "会扩大到数据库内所有用户表和视图的读取权限。",
+        "B": "将 SELECT 限定在指定视图。",
+        "C": "会覆盖 dbo 架构内其他可读取对象。",
+        "D": "视图查询需要 SELECT，EXECUTE 不是视图读取权限。"
       },
       "references": [
         {
-          "title": "Azure SQL 安全概述",
-          "url": "https://learn.microsoft.com/en-us/azure/azure-sql/database/security-overview"
+          "title": "对象权限 GRANT",
+          "url": "https://learn.microsoft.com/en-us/sql/t-sql/statements/grant-object-permissions-transact-sql"
         }
       ]
     },
@@ -326,19 +326,19 @@
       "options": [
         {
           "id": "A",
-          "text": "将数据库扩容"
+          "text": "仅增加 Azure 角色为 SQL DB Contributor"
         },
         {
           "id": "B",
-          "text": "数据库内用户映射与数据权限"
+          "text": "数据库内用户映射、角色和有效 SELECT 权限"
         },
         {
           "id": "C",
-          "text": "仅增加 Azure 标签"
+          "text": "仅为应用出口 IP 增加数据库防火墙规则"
         },
         {
           "id": "D",
-          "text": "关闭 Query Store"
+          "text": "仅在逻辑服务器配置 Entra 管理员"
         }
       ],
       "correct": [
@@ -346,10 +346,10 @@
       ],
       "explanation": "Azure 控制面角色不自动替代 SQL 引擎内的用户、角色和对象权限。",
       "optionExplanations": {
-        "A": "资源容量不解决授权失败。",
+        "A": "资源管理权限仍不自动授予表级 SELECT。",
         "B": "资源管理权限与数据库数据访问权限是不同边界。",
-        "C": "标签不授予 SQL 数据权限。",
-        "D": "Query Store 不是登录授权机制。"
+        "C": "网络准入不能替代数据库用户与数据权限。",
+        "D": "管理身份配置不等于已向该用户授予所需对象权限。"
       },
       "references": [
         {
@@ -365,15 +365,15 @@
       "options": [
         {
           "id": "A",
-          "text": "动态数据掩码"
+          "text": "只强制数据库连接使用 TLS"
         },
         {
           "id": "B",
-          "text": "行级安全"
+          "text": "只对敏感列配置动态数据掩码"
         },
         {
           "id": "C",
-          "text": "创建非聚集索引"
+          "text": "只配置 Always Encrypted 的少量敏感列"
         },
         {
           "id": "D",
@@ -385,9 +385,9 @@
       ],
       "explanation": "TDE 解决静态数据保护；合法查询返回的明文仍受数据库权限控制。",
       "optionExplanations": {
-        "A": "主要改变查询结果的显示。",
-        "B": "控制可访问的数据行。",
-        "C": "用于访问路径和性能。",
+        "A": "保护传输链路，不加密离线文件与备份。",
+        "B": "改变显示，不加密数据库文件。",
+        "C": "列加密不等于题设要求的整个数据库文件和日志静态加密。",
         "D": "在存储层处理数据库文件、日志与相关备份的加密。"
       },
       "references": [
@@ -483,7 +483,7 @@
       "options": [
         {
           "id": "A",
-          "text": "TDE"
+          "text": "动态数据掩码配合普通 SELECT 权限"
         },
         {
           "id": "B",
@@ -491,11 +491,11 @@
         },
         {
           "id": "C",
-          "text": "动态掩码"
+          "text": "TDE 配合每租户不同的连接字符串"
         },
         {
           "id": "D",
-          "text": "压缩"
+          "text": "让应用在每条查询自行追加 WHERE TenantId"
         }
       ],
       "correct": [
@@ -503,10 +503,10 @@
       ],
       "explanation": "RLS 适合集中实施行规则；应用必须可靠设置上下文并防止身份伪造。",
       "optionExplanations": {
-        "A": "保护静态数据，不执行租户行过滤。",
+        "A": "遮蔽列显示，不按租户过滤数据行。",
         "B": "可通过安全谓词限制行访问。",
-        "C": "隐藏列显示内容而不按租户过滤行。",
-        "D": "减少存储占用，不表达访问规则。"
+        "C": "静态加密不实施行级访问规则。",
+        "D": "不能由数据库集中保证遗漏谓词时仍实施行限制。"
       },
       "references": [
         {
@@ -522,19 +522,19 @@
       "options": [
         {
           "id": "A",
-          "text": "仅查看当前缓存计划"
+          "text": "只查询当前 sys.dm_exec_query_stats 缓存统计"
         },
         {
           "id": "B",
-          "text": "仅查看当前存储剩余量"
+          "text": "只查看 Azure Monitor 的数据库 CPU 曲线"
         },
         {
           "id": "C",
-          "text": "仅查看登录审计"
+          "text": "发布后才新建 Extended Events 会话"
         },
         {
           "id": "D",
-          "text": "Query Store"
+          "text": "Query Store 的历史计划与运行统计"
         }
       ],
       "correct": [
@@ -542,9 +542,9 @@
       ],
       "explanation": "Query Store 支持回溯计划回归，仍需核实是否已启用并有相应时间段的数据。",
       "optionExplanations": {
-        "A": "缓存可能已淘汰，无法保证历史完整。",
-        "B": "不能直接比较该查询的计划变化。",
-        "C": "主要用于安全事件记录。",
+        "A": "缓存被淘汰或重启后可能缺少发布前的计划与历史。",
+        "B": "资源曲线不能直接给出目标查询的历史计划。",
+        "C": "能收集后续事件，不能补回未采集的发布前数据。",
         "D": "保留查询、计划和按时间窗口聚合的运行历史。"
       },
       "references": [
@@ -600,19 +600,19 @@
       "options": [
         {
           "id": "A",
-          "text": "审计存储的标签"
+          "text": "先为目标查询固定当前执行计划"
         },
         {
           "id": "B",
-          "text": "数据库图标颜色"
+          "text": "只按索引碎片率重组所有索引"
         },
         {
           "id": "C",
-          "text": "仅数据库名称长度"
+          "text": "先清空整个实例计划缓存再直接上线"
         },
         {
           "id": "D",
-          "text": "相关统计信息是否过期或不能反映分布"
+          "text": "相关统计信息的更新时间和数据分布"
         }
       ],
       "correct": [
@@ -620,9 +620,9 @@
       ],
       "explanation": "统计信息是重要线索；还需结合谓词、参数和数据倾斜解释估计偏差。",
       "optionExplanations": {
-        "A": "不是查询优化器的估计输入。",
-        "B": "与基数估计无关。",
-        "C": "不解释数据分布估计偏差。",
+        "A": "可能把依赖过期估计的差计划固定下来。",
+        "B": "物理碎片与行数估计不是同一问题。",
+        "C": "会引发广泛重编译，且未修正估计的数据来源。",
         "D": "优化器依赖统计信息估计行数。"
       },
       "references": [
@@ -639,19 +639,19 @@
       "options": [
         {
           "id": "A",
-          "text": "删除所有索引"
+          "text": "只建立 OrderDate 为键的非聚集索引"
         },
         {
           "id": "B",
-          "text": "在每一列单独建立索引并保证必然合并"
+          "text": "只给 Total 建非聚集索引并保留原投影"
         },
         {
           "id": "C",
-          "text": "以 CustomerId 为键，按需 INCLUDE 返回列的非聚集索引"
+          "text": "CustomerId 键索引，INCLUDE OrderDate、Total"
         },
         {
           "id": "D",
-          "text": "只增加备份次数"
+          "text": "只重建当前 CustomerId 索引并保持列定义不变"
         }
       ],
       "correct": [
@@ -659,10 +659,10 @@
       ],
       "explanation": "索引设计应围绕实际查询和负载，用执行计划与读写指标验证收益。",
       "optionExplanations": {
-        "A": "可能增加扫描，不能直接满足目标。",
-        "B": "优化器不保证合并，且有维护成本。",
+        "A": "没有围绕 CustomerId 谓词设计访问路径。",
+        "B": "不能直接覆盖题设的过滤与返回列。",
         "C": "可覆盖过滤与投影，但需评估写成本。",
-        "D": "不改变查询访问路径。"
+        "D": "重建不自动补齐缺少的返回列。"
       },
       "references": [
         {
@@ -682,15 +682,15 @@
         },
         {
           "id": "B",
-          "text": "只保留最快的一次执行"
+          "text": "清空缓存后的首次执行直接对比修改前的热缓存结果"
         },
         {
           "id": "C",
-          "text": "执行计划及测试参数、并发条件"
+          "text": "相同语义的结果集、执行计划、参数和并发条件"
         },
         {
           "id": "D",
-          "text": "只保留修改者的主观评价"
+          "text": "只比较最短耗时，忽略执行次数和结果集变化"
         }
       ],
       "correct": [
@@ -699,10 +699,10 @@
       ],
       "explanation": "调优结论需要基线和可比条件；正确性与写入成本也要验证。",
       "optionExplanations": {
-        "A": "使比较具备可解释性。",
-        "B": "样本选择会掩盖回归与抖动。",
-        "C": "避免把参数与负载差异误当优化收益。",
-        "D": "不能复核资源与延迟变化。"
+        "A": "建立可比较的资源与响应时间基线。",
+        "B": "缓存状态不同，不能把差异全部归因于调优。",
+        "C": "控制语义与负载，才能解释性能变化。",
+        "D": "极值与语义差异不足以代表负载收益。"
       },
       "references": [
         {
@@ -757,15 +757,15 @@
       "options": [
         {
           "id": "A",
-          "text": "Windows Task Scheduler 安装到 SQL Database OS"
+          "text": "在 SQL Database 中配置 SQL Server Agent 作业"
         },
         {
           "id": "B",
-          "text": "直接启动该单库内的 SQL Server Agent"
+          "text": "给每个目标库创建触发器等待夜间执行"
         },
         {
           "id": "C",
-          "text": "只创建只读副本"
+          "text": "给弹性池启用自动调优并注册维护脚本"
         },
         {
           "id": "D",
@@ -777,9 +777,9 @@
       ],
       "explanation": "自动化机制需按平台选择；SQL Database 可评估 Elastic Jobs。",
       "optionExplanations": {
-        "A": "不能访问该托管服务的底层 OS。",
-        "B": "SQL Database 不提供 SQL Server Agent。",
-        "C": "不会定时执行维护脚本。",
+        "A": "该平台不提供实例内 SQL Server Agent。",
+        "B": "触发器由相应数据事件触发，不是定时调度器。",
+        "C": "自动调优不作为任意 T-SQL 维护脚本的调度服务。",
         "D": "面向一个或多个 SQL Database 目标执行计划任务。"
       },
       "references": [
@@ -796,19 +796,19 @@
       "options": [
         {
           "id": "A",
-          "text": "仅提高数据库兼容级别"
+          "text": "先修改计划时间，假定脚本和身份都正确"
         },
         {
           "id": "B",
-          "text": "失败步骤、历史输出和执行身份"
+          "text": "失败步骤的作业历史、输出和执行上下文"
         },
         {
           "id": "C",
-          "text": "只查看作业名称"
+          "text": "只比较管理员手工执行时的成功结果"
         },
         {
           "id": "D",
-          "text": "立即删除并重建实例"
+          "text": "先提升作业所有者为 sysadmin 后删除失败历史"
         }
       ],
       "correct": [
@@ -816,10 +816,10 @@
       ],
       "explanation": "先定位作业步骤及上下文，再区分脚本错误、权限、网络或资源问题。",
       "optionExplanations": {
-        "A": "未建立该设置与故障的因果关系。",
+        "A": "题设是已触发后失败，应先读取具体步骤错误。",
         "B": "可定位实际错误及权限边界。",
-        "C": "名称不能解释运行失败。",
-        "D": "影响过大且丢失诊断线索。"
+        "C": "手工会话与定时作业的身份和数据库上下文可能不同。",
+        "D": "会扩大权限并丢失根因证据。"
       },
       "references": [
         {
@@ -831,39 +831,39 @@
     {
       "id": "Q21",
       "domainId": "automation",
-      "stem": "希望以声明方式、版本管理的模板重复部署 Azure SQL 资源。哪项最匹配？",
+      "stem": "Azure CLI 执行资源组部署 sql-rollout 后报告失败，部分资源已创建。要只读查看这次部署中每个资源操作的状态并定位失败，应选哪条命令？",
       "options": [
         {
           "id": "A",
-          "text": "Bicep/ARM 模板"
+          "text": "`az deployment operation group list -g rg-study -n sql-rollout`"
         },
         {
           "id": "B",
-          "text": "仅导出查询结果 CSV"
+          "text": "`az sql db list -g rg-study -s sqlstudy`"
         },
         {
           "id": "C",
-          "text": "仅运行 DBCC CHECKDB"
+          "text": "`az deployment group validate -g rg-study --template-file main.bicep`"
         },
         {
           "id": "D",
-          "text": "手工截图记录每次点击"
+          "text": "`az deployment group what-if -g rg-study --template-file main.bicep`"
         }
       ],
       "correct": [
         "A"
       ],
-      "explanation": "将资源部署定义与数据变更脚本分清，并审查模板参数和部署影响。",
+      "explanation": "题眼是“指定部署已失败”和“资源级操作明细”：用 deployment operation group list。validate 检查模板，what-if 预测变更，均不替代失败记录；重试前应检查已创建资源状态。",
       "optionExplanations": {
-        "A": "描述目标资源及其配置，适合可重复部署。",
-        "B": "不描述资源部署。",
-        "C": "检查数据库完整性而非部署资源。",
-        "D": "难以可靠重现和审查差异。"
+        "A": "列出该次资源组部署的资源级操作，适合定位失败操作与错误。",
+        "B": "显示当前数据库列表，不提供该次部署的资源操作明细。",
+        "C": "重新验证模板，不读取指定已发生部署的操作历史。",
+        "D": "预测将来部署差异，不是已失败部署的操作记录。"
       },
       "references": [
         {
-          "title": "Bicep 声明式部署",
-          "url": "https://learn.microsoft.com/en-us/azure/azure-resource-manager/bicep/overview"
+          "title": "Azure CLI deployment operation group list",
+          "url": "https://learn.microsoft.com/en-us/cli/azure/deployment/operation/group?view=azure-cli-latest#az-deployment-operation-group-list"
         }
       ]
     },
@@ -874,19 +874,19 @@
       "options": [
         {
           "id": "A",
-          "text": "仅使用随机等待"
+          "text": "每次重试都无条件执行相同 INSERT"
         },
         {
           "id": "B",
-          "text": "可安全重复执行，并可识别已处理范围"
+          "text": "按业务键或批次识别已完成操作，允许安全重试"
         },
         {
           "id": "C",
-          "text": "每次失败直接从头无条件插入"
+          "text": "仅增大作业超时并取消所有事务边界"
         },
         {
           "id": "D",
-          "text": "忽略所有错误并报告成功"
+          "text": "以是否收到邮件作为唯一的已处理标记"
         }
       ],
       "correct": [
@@ -894,10 +894,10 @@
       ],
       "explanation": "Elastic Jobs 可能重试；任务应考虑幂等、事务及执行历史，而非假定只运行一次。",
       "optionExplanations": {
-        "A": "等待不能解决重复副作用。",
+        "A": "第一次可能已提交，重试会产生重复副作用。",
         "B": "避免重试放大副作用。",
-        "C": "可能重复数据。",
-        "D": "会隐藏任务不完整。"
+        "C": "延长等待不解决部分成功后的重复执行。",
+        "D": "通知不与数据库事务构成可靠的一次处理边界。"
       },
       "references": [
         {
@@ -909,35 +909,35 @@
     {
       "id": "Q23",
       "domainId": "automation",
-      "stem": "SQL Server Agent 作业需要定时运行并在失败时通知值班人员，应配置哪些对象？（选择两项）",
+      "stem": "SQL Server on Windows 的 Agent 作业需每晚运行，并在作业失败时通知值班人员。应配置哪两项？（选择两项）",
       "options": [
         {
           "id": "A",
-          "text": "配置可用的通知机制并设置失败通知"
+          "text": "配置可用的 Database Mail/操作员，并设置作业失败通知"
         },
         {
           "id": "B",
-          "text": "仅创建一个表索引"
+          "text": "只建立一个严重级别告警，不设置该作业的失败通知"
         },
         {
           "id": "C",
-          "text": "仅启用 TDE"
+          "text": "只创建操作员对象，不给作业配置通知条件"
         },
         {
           "id": "D",
-          "text": "关联并启用合适的作业计划"
+          "text": "为作业关联并启用相应计划，确认 Agent 服务可用"
         }
       ],
       "correct": [
         "A",
         "D"
       ],
-      "explanation": "计划解决何时执行，通知解决失败如何发现；还应检查 Agent 服务和运行日志。",
+      "explanation": "计划控制何时运行；作业失败通知需可用的邮件配置、操作员及通知条件。事件告警与作业结果通知不要混为一谈。",
       "optionExplanations": {
-        "A": "确保失败可被发现，需实际验证投递。",
-        "B": "不定义调度与通知。",
-        "C": "TDE 不调度或通知作业。",
-        "D": "定义任务运行时机。"
+        "A": "需要通知通道、接收者和作业通知条件。",
+        "B": "事件告警不自动替代指定作业的失败通知。",
+        "C": "有接收者不表示作业会自动发送失败通知。",
+        "D": "定义夜间触发条件并确保调度器可运行。"
       },
       "references": [
         {
@@ -953,19 +953,19 @@
       "options": [
         {
           "id": "A",
-          "text": "Elastic Jobs 的动态目标组"
+          "text": "包含服务器或弹性池的动态目标组"
         },
         {
           "id": "B",
-          "text": "仅增加作业重试次数"
+          "text": "在作业步骤中固定维护今天导出的数据库清单"
         },
         {
           "id": "C",
-          "text": "把所有数据库名称写死且不维护"
+          "text": "仅把目标设置为当前一个业务数据库"
         },
         {
           "id": "D",
-          "text": "只调整数据库备份冗余"
+          "text": "仅提高作业代理并发容量等级"
         }
       ],
       "correct": [
@@ -974,9 +974,9 @@
       "explanation": "动态目标便于覆盖新库，但需验证枚举权限和排除范围，避免意外触达。",
       "optionExplanations": {
         "A": "可按逻辑服务器或弹性池枚举目标，并设置排除项。",
-        "B": "重试不扩大目标范围。",
-        "C": "新库不会自动被列入。",
-        "D": "与目标枚举无关。"
+        "B": "不会自动涵盖之后新增的目标库。",
+        "C": "目标类型不覆盖新增库。",
+        "D": "增加并发不改变目标组的成员定义。"
       },
       "references": [
         {
@@ -992,15 +992,15 @@
       "options": [
         {
           "id": "A",
-          "text": "只要有副本就不需要定义两者"
+          "text": "RPO 30 分钟，RTO 5 分钟"
         },
         {
           "id": "B",
-          "text": "两者都是备份文件保留期"
+          "text": "RPO 0 分钟，RTO 30 分钟"
         },
         {
           "id": "C",
-          "text": "RPO 30 分钟，RTO 5 分钟"
+          "text": "RPO 5 分钟，RTO 5 分钟"
         },
         {
           "id": "D",
@@ -1012,10 +1012,10 @@
       ],
       "explanation": "先明确恢复点和恢复时间，再评估备份、复制、切换及应用重连。",
       "optionExplanations": {
-        "A": "副本也需验证满足目标。",
-        "B": "保留期与恢复目标是不同概念。",
-        "C": "将两个指标交换了。",
-        "D": "分别对应数据损失窗口和恢复耗时目标。"
+        "A": "把数据损失窗口和恢复时间互换。",
+        "B": "题设允许五分钟损失，不是要求零损失。",
+        "C": "将数据损失目标误用为停机恢复目标。",
+        "D": "RPO 对应允许的数据损失窗口，RTO 对应服务恢复时间。"
       },
       "references": [
         {
@@ -1031,19 +1031,19 @@
       "options": [
         {
           "id": "A",
-          "text": "只切换到已同步删除的异地副本"
+          "text": "对已包含误删操作的异地副本执行计划切换"
         },
         {
           "id": "B",
-          "text": "只扩容主库"
+          "text": "只恢复现有库的查询计划到发布前版本"
         },
         {
           "id": "C",
-          "text": "在可用保留窗口内恢复到误删之前的时间点"
+          "text": "PITR 到误删前的可用时间点，再验证并取回数据"
         },
         {
           "id": "D",
-          "text": "只启用审计后等待"
+          "text": "只恢复数据库最近一次完整备份而不判断目标时间"
         }
       ],
       "correct": [
@@ -1051,10 +1051,10 @@
       ],
       "explanation": "复制应对可用性问题，时间点还原可应对保留窗口内的逻辑误操作，恢复后还需核验与取回数据。",
       "optionExplanations": {
-        "A": "逻辑错误也已传播。",
-        "B": "不恢复已删数据。",
+        "A": "切换角色不会撤销已经复制过去的删除。",
+        "B": "执行计划不保存可还原的业务行。",
         "C": "可获得逻辑错误发生前的数据副本。",
-        "D": "审计不自动还原数据。"
+        "D": "需要依据误删时间和可用恢复点选择，不能保证最近完整备份符合需求。"
       },
       "references": [
         {
@@ -1066,34 +1066,34 @@
     {
       "id": "Q27",
       "domainId": "recovery",
-      "stem": "法规要求将数据库备份保存 7 年，超过短期时间点还原窗口。应配置什么？",
+      "stem": "Azure SQL Database 使用平台自动备份，合规要求保留年度完整备份 7 年，超过短期 PITR 保留窗口。应配置哪项策略？",
       "options": [
         {
           "id": "A",
-          "text": "长期备份保留 LTR"
+          "text": "长期备份保留策略 LTR"
         },
         {
           "id": "B",
-          "text": "只建立同区域只读副本"
+          "text": "将短期备份保留 STR 设置为 7 年"
         },
         {
           "id": "C",
-          "text": "只开启 Query Store"
+          "text": "启用活动异地复制并保留辅助库"
         },
         {
           "id": "D",
-          "text": "只增加查询超时时间"
+          "text": "将备份存储冗余改为 Geo 冗余"
         }
       ],
       "correct": [
         "A"
       ],
-      "explanation": "长期保留与短期 PITR 用途不同，应配置策略并演练读取所需历史恢复点。",
+      "explanation": "抓住“Azure SQL Database 自动备份”和“多年历史保留”：选 LTR；STR 决定短期 PITR 窗口，备份冗余与复制分别解决不同问题。",
       "optionExplanations": {
-        "A": "面向多年备份保留。",
-        "B": "副本不是七年历史备份。",
-        "C": "保存查询历史而非完整业务备份。",
-        "D": "不影响备份保留。"
+        "A": "LTR 可按年保留指定自动完整备份，支持该七年保留要求。",
+        "B": "STR 面向短期 PITR，不能用七年 STR 替代 LTR。",
+        "C": "复制当前状态，不提供七年前的独立恢复副本。",
+        "D": "改变存储冗余不等于延长备份保留期限。"
       },
       "references": [
         {
@@ -1109,19 +1109,19 @@
       "options": [
         {
           "id": "A",
-          "text": "仅调整索引填充因子"
+          "text": "为每个库独立配置活动异地复制并继续直连服务器名"
         },
         {
           "id": "B",
-          "text": "仅为每库独立导出 CSV"
+          "text": "只启用数据库区域冗余并保留原连接串"
         },
         {
           "id": "C",
-          "text": "只使用区域冗余备份"
+          "text": "只开启异地冗余备份并定时执行导出"
         },
         {
           "id": "D",
-          "text": "故障转移组"
+          "text": "Azure SQL Database 故障转移组"
         }
       ],
       "correct": [
@@ -1129,9 +1129,9 @@
       ],
       "explanation": "故障转移组基于复制提供切换机制；应验证连接重试、网络与数据库依赖。",
       "optionExplanations": {
-        "A": "不处理跨区域切换。",
-        "B": "不提供运行中的复制和侦听器。",
-        "C": "备份本身不提供在线侦听器切换。",
+        "A": "可提供副本，但没有题设要求的组侦听器与组切换管理。",
+        "B": "保护可用区故障，不提供跨区域数据库切换。",
+        "C": "备份恢复不是在线复制与侦听器切换。",
         "D": "提供组管理与侦听器终结点。"
       },
       "references": [
@@ -1148,19 +1148,19 @@
       "options": [
         {
           "id": "A",
-          "text": "只有备份作业成功的截图"
+          "text": "仅最后一份差异备份即可独立作为还原起点"
         },
         {
           "id": "B",
-          "text": "合适的完整备份及可用的差异备份（如采用）"
+          "text": "目标点之前的完整备份及适用差异备份"
         },
         {
           "id": "C",
-          "text": "覆盖目标时间的连续日志备份链"
+          "text": "覆盖目标时间点的连续日志备份链"
         },
         {
           "id": "D",
-          "text": "只有 10:06 的执行计划"
+          "text": "仅复制当前 .ldf 就等价于可用的日志备份链"
         }
       ],
       "correct": [
@@ -1169,10 +1169,10 @@
       ],
       "explanation": "时间点恢复需要完整基础与连续日志链；还需评估尾日志、密钥及目标时间可达性。",
       "optionExplanations": {
-        "A": "不能替代可读取的备份媒体和日志链。",
-        "B": "为还原提供基础。",
-        "C": "用于按顺序重放到所需时间点。",
-        "D": "计划不包含可还原的业务数据。"
+        "A": "差异备份依赖对应完整备份。",
+        "B": "提供正确的数据备份基础。",
+        "C": "需按顺序重放至目标点。",
+        "D": "文件副本不能替代完整、连续且可验证的备份链。"
       },
       "references": [
         {
@@ -1188,19 +1188,19 @@
       "options": [
         {
           "id": "A",
-          "text": "在隔离环境执行还原并核验数据、耗时和应用访问"
+          "text": "隔离环境实际还原，核验数据、耗时与应用访问"
         },
         {
           "id": "B",
-          "text": "只确认备份文件存在"
+          "text": "仅执行 RESTORE VERIFYONLY 并保留成功日志"
         },
         {
           "id": "C",
-          "text": "只确认备份作业返回成功"
+          "text": "仅启用 BACKUP CHECKSUM 并记录文件大小"
         },
         {
           "id": "D",
-          "text": "只查看备份文件大小"
+          "text": "只确认完整备份与日志备份作业均返回成功"
         }
       ],
       "correct": [
@@ -1209,9 +1209,9 @@
       "explanation": "恢复演练应从备份可用性延伸到业务验证，不只检查备份任务状态。",
       "optionExplanations": {
         "A": "验证了恢复过程与结果。",
-        "B": "文件可能不可读或链不完整。",
-        "C": "不能证明可还原及满足 RTO。",
-        "D": "大小不能证明业务数据可用。"
+        "B": "能检查备份集可读性等，但不替代实际还原与业务验证。",
+        "C": "校验和不证明恢复链完整和应用能重连。",
+        "D": "任务成功不证明能够在目标时间内恢复业务。"
       },
       "references": [
         {
@@ -1227,15 +1227,15 @@
       "options": [
         {
           "id": "A",
-          "text": "SQL Database 单库并原样迁移全部 Agent 作业"
+          "text": "Azure SQL Database 单库，原样保留实例内作业与跨库依赖"
         },
         {
           "id": "B",
-          "text": "SQL Server on VM 且由团队管理全部补丁"
+          "text": "SQL Server on Azure VM，继续承担 OS 与实例维护"
         },
         {
           "id": "C",
-          "text": "Fabric Warehouse 并原样运行 OLTP 应用"
+          "text": "Azure SQL Database 弹性池，把各库纳入同一资源预算"
         },
         {
           "id": "D",
@@ -1247,9 +1247,9 @@
       ],
       "explanation": "平台选择要同时满足兼容与责任要求；MI 是优先评估对象，不代表所有实例特性都无需验证。",
       "optionExplanations": {
-        "A": "不能直接保留 Agent。",
-        "B": "能承载但增加题设希望减少的维护。",
-        "C": "数据仓库并非此类实例迁移的直接等价目标。",
+        "A": "不能直接照搬实例级 Agent 与跨库依赖。",
+        "B": "可兼容，但相对于 MI 保留更多维护责任。",
+        "C": "弹性池不提供等同托管实例的 SQL Agent 与跨库能力。",
         "D": "最符合实例依赖与托管目标，仍需兼容性评估。"
       },
       "references": [
@@ -1266,19 +1266,19 @@
       "options": [
         {
           "id": "A",
-          "text": "在未验证同步状态时直接删除源库"
+          "text": "只把一个完整备份还原到目标，再立即开放两端写入"
         },
         {
           "id": "B",
-          "text": "Managed Instance link 并演练同步和切换"
+          "text": "Managed Instance link，持续同步并演练切换"
         },
         {
           "id": "C",
-          "text": "在业务持续写入时只复制一次 CSV"
+          "text": "只导出 BACPAC，等待源业务继续写入后直接切换"
         },
         {
           "id": "D",
-          "text": "认为 link 自动搬迁全部登录和 Agent 作业"
+          "text": "只配置应用读写分离连接，省略数据库同步"
         }
       ],
       "correct": [
@@ -1286,10 +1286,10 @@
       ],
       "explanation": "Link 可减少最终停写时间，但网络、版本、实例对象及切换步骤需单独准备。",
       "optionExplanations": {
-        "A": "不满足可验证切换与回退要求。",
+        "A": "不会持续追踪源端后续变更，且存在双端写入风险。",
         "B": "基于分布式可用性组实现近实时复制，可用于迁移。",
-        "C": "不能捕获之后的持续变更。",
-        "D": "数据库复制不等于所有实例对象迁移。"
+        "C": "一次性导出不负责持续同步后续修改。",
+        "D": "连接路由不复制数据。"
       },
       "references": [
         {
@@ -1305,19 +1305,19 @@
       "options": [
         {
           "id": "A",
-          "text": "两端同时接受写入并稍后自动合并"
+          "text": "源端继续接受写入，直接把全部客户端改连目标"
         },
         {
           "id": "B",
-          "text": "仅看到目标数据库名就宣布成功"
+          "text": "只验证目标库数据库状态为 ONLINE"
         },
         {
           "id": "C",
-          "text": "先停用全部监控以减少干扰"
+          "text": "只验证源端计数与目标端计数相同后立即下线源库"
         },
         {
           "id": "D",
-          "text": "控制源端写入，核对同步状态，验证目标数据和应用后再结束迁移"
+          "text": "收敛源写入、确认同步、验证目标数据与应用"
         }
       ],
       "correct": [
@@ -1325,9 +1325,9 @@
       ],
       "explanation": "低停机迁移需要明确写入边界、验证和回退条件；复制建立成功不等于迁移验收完成。",
       "optionExplanations": {
-        "A": "不能假定迁移机制会自动合并冲突。",
-        "B": "不证明内容和应用依赖完整。",
-        "C": "会失去切换期间的重要证据。",
+        "A": "可能遗漏切换窗口内源端提交。",
+        "B": "ONLINE 不证明同步、数据与实例依赖完整。",
+        "C": "行数相同不能单独证明内容与应用路径正确。",
         "D": "避免切换期间出现额外写入与遗漏。"
       },
       "references": [
@@ -1340,7 +1340,7 @@
     {
       "id": "Q34",
       "domainId": "platform",
-      "stem": "Azure SQL Database 数据量快速增长，希望独立扩展计算与存储，并评估 Hyperscale 的读扩展架构。应优先研究哪个服务层级？",
+      "stem": "一个 Azure SQL Database 预计增长至数十 TB，希望存储自动增长，并通过可独立配置计算的命名只读副本扩展报表读取。应优先评估哪个服务层级？",
       "options": [
         {
           "id": "A",
@@ -1348,26 +1348,26 @@
         },
         {
           "id": "B",
-          "text": "只延长 PITR 保留期"
+          "text": "General Purpose 预配计算"
         },
         {
           "id": "C",
-          "text": "只创建登录用户"
+          "text": "Business Critical 预配计算"
         },
         {
           "id": "D",
-          "text": "只打开审计"
+          "text": "Standard DTU 弹性池"
         }
       ],
       "correct": [
         "A"
       ],
-      "explanation": "Hyperscale 是架构选择；迁移前仍要检查成本、限制和目标负载适配。",
+      "explanation": "选型线索是容量、存储增长方式及命名只读副本，不是只看“需要更快”。命名副本和大容量架构指向 Hyperscale；上线参数仍需按区域和当前支持情况核对。",
       "optionExplanations": {
-        "A": "采用不同架构支持高容量及计算、存储扩展。",
-        "B": "影响恢复窗口，不改变服务架构。",
-        "C": "属于身份管理。",
-        "D": "属于安全记录，不扩展计算和存储。"
+        "A": "容量与命名副本架构匹配题设。",
+        "B": "不能仅凭扩充该层级计算就获得题设的数十 TB 与命名副本架构。",
+        "C": "适合低延迟等场景，但不提供题设的 Hyperscale 容量和命名副本模型。",
+        "D": "共享 DTU 预算不等于单库数十 TB 的存储与命名副本能力。"
       },
       "references": [
         {
@@ -1383,19 +1383,19 @@
       "options": [
         {
           "id": "A",
-          "text": "分区等于把表自动分散到多个独立数据库"
+          "text": "分区方案可把同一表的分区直接映射到不同独立数据库"
         },
         {
           "id": "B",
-          "text": "分区后任意查询都会自动提速"
+          "text": "在分区键上使用任意标量函数仍保证分区消除"
         },
         {
           "id": "C",
-          "text": "查询谓词能利用分区键时可能发生分区消除"
+          "text": "谓词能利用分区键时可能发生分区消除"
         },
         {
           "id": "D",
-          "text": "分区函数和分区方案定义数据的分区边界及映射"
+          "text": "分区函数定义边界，分区方案关联存储映射"
         }
       ],
       "correct": [
@@ -1404,10 +1404,10 @@
       ],
       "explanation": "表分区可以改善管理和特定访问模式，不能替代查询与索引设计。",
       "optionExplanations": {
-        "A": "分区与跨库分片不同。",
-        "B": "不使用分区键的查询可能仍访问多个分区。",
-        "C": "收益取决于谓词、计划及分区设计。",
-        "D": "它们是 SQL Server 分区实现的重要组成。"
+        "A": "表分区仍位于同一数据库，不能直接替代分片。",
+        "B": "谓词形式与计划会影响能否消除分区。",
+        "C": "并非所有查询都只访问一个分区。",
+        "D": "两者分别负责区间划分和映射。"
       },
       "references": [
         {
@@ -1419,7 +1419,7 @@
     {
       "id": "Q36",
       "domainId": "platform",
-      "stem": "SQL Server 表使用 `PARTITION FUNCTION pfOrderDate(date) AS RANGE RIGHT FOR VALUES ('2026-01-01')`。边界值 2026-01-01 归属哪侧？",
+      "stem": "SQL Server 分区函数定义为 `CREATE PARTITION FUNCTION pfOrderDate(date) AS RANGE RIGHT FOR VALUES ('2026-01-01');`。边界值 2026-01-01 归属哪侧？",
       "options": [
         {
           "id": "A",
@@ -1462,19 +1462,19 @@
       "options": [
         {
           "id": "A",
-          "text": "只调整防火墙"
+          "text": "仅调低索引填充因子以减少数据页"
         },
         {
           "id": "B",
-          "text": "只更改登录认证方式"
+          "text": "只更新统计信息以改变行的物理存储格式"
         },
         {
           "id": "C",
-          "text": "行/页压缩，并比较 CPU 与 I/O 变化"
+          "text": "试用行/页压缩，比较空间、I/O 与 CPU"
         },
         {
           "id": "D",
-          "text": "页压缩且保证 CPU 消耗永远下降"
+          "text": "直接压缩并假定所有 CPU 与 I/O 指标都会下降"
         }
       ],
       "correct": [
@@ -1482,10 +1482,10 @@
       ],
       "explanation": "压缩是空间、I/O 与 CPU 的权衡，适合按工作负载试验而非统一启用。",
       "optionExplanations": {
-        "A": "不改变数据页存储。",
-        "B": "不解决存储压缩。",
+        "A": "降低填充率通常保留更多空闲空间，不是压缩页数。",
+        "B": "统计信息影响估计，不实施行或页压缩。",
         "C": "压缩可降低页数，但增加压缩和解压成本。",
-        "D": "不能保证 CPU 降低。"
+        "D": "压缩有 CPU 成本，必须比较实际负载。"
       },
       "references": [
         {
@@ -1501,19 +1501,19 @@
       "options": [
         {
           "id": "A",
-          "text": "TDE 密钥轮换"
+          "text": "在单个数据库内为 Orders 表建立日期分区"
         },
         {
           "id": "B",
-          "text": "单表分区"
+          "text": "把所有租户库加入同一弹性池即可自动分发数据"
         },
         {
           "id": "C",
-          "text": "单个索引 INCLUDE"
+          "text": "为单个库配置只读副本并把写请求轮询发送"
         },
         {
           "id": "D",
-          "text": "数据库分片"
+          "text": "按 TenantId 做数据库分片与请求路由"
         }
       ],
       "correct": [
@@ -1521,9 +1521,9 @@
       ],
       "explanation": "分片扩大数据分布边界；分区不自动提供跨库租户路由。",
       "optionExplanations": {
-        "A": "属于加密维护。",
-        "B": "通常仍在同一数据库内管理分区。",
-        "C": "属于索引覆盖设计。",
+        "A": "分区不提供跨独立数据库的 TenantId 路由。",
+        "B": "弹性池共享算力，不自动拆分或路由租户数据。",
+        "C": "只读副本不能作为多个独立分片接受任意写入。",
         "D": "跨数据库分配数据，需要路由与跨分片处理设计。"
       },
       "references": [
@@ -1544,7 +1544,7 @@
       "options": [
         {
           "id": "A",
-          "text": "仅使用 Power BI 报表作为事务数据库"
+          "text": "Fabric Warehouse，直接替代事务型应用数据库"
         },
         {
           "id": "B",
@@ -1552,11 +1552,11 @@
         },
         {
           "id": "C",
-          "text": "把 Fabric Warehouse 当成完整 OS 级 SQL Server 实例"
+          "text": "仅创建 OneLake 中的 Delta 表并沿用原事务连接"
         },
         {
           "id": "D",
-          "text": "仅将 .bak 上传到 OneLake 就运行应用"
+          "text": "只创建 Power BI 语义模型并让应用执行事务写入"
         }
       ],
       "correct": [
@@ -1564,10 +1564,10 @@
       ],
       "explanation": "Fabric SQL database 与 Warehouse、分析终结点不同；需按事务需求及具体限制选型。",
       "optionExplanations": {
-        "A": "报表不提供相同的事务数据库能力。",
+        "A": "Warehouse 主要面向分析，不是题设 OLTP 数据库的直接替代。",
         "B": "面向事务负载并与 Fabric 分析体验集成。",
-        "C": "两者职责与管理边界不同。",
-        "D": "文件上传不会启动事务数据库引擎。"
+        "C": "文件/湖表并不自动成为支持原应用连接的事务数据库。",
+        "D": "语义模型负责分析，不提供相同事务数据库能力。"
       },
       "references": [
         {
@@ -1583,19 +1583,19 @@
       "options": [
         {
           "id": "A",
-          "text": "只修改源数据库名称即可自动得到独立目标库"
+          "text": "执行 move，完成后继续让源库接受写入"
         },
         {
           "id": "B",
-          "text": "只复制数据库就保证登录、作业和既有 PITR 备份全部迁移"
+          "text": "执行 PITR，并认为它始终复制操作完成时的最新状态"
         },
         {
           "id": "C",
-          "text": "使用 move，因为 move 完成后也保证源库继续在线"
+          "text": "仅建立 MI link，就认为得到已完成的独立 copy"
         },
         {
           "id": "D",
-          "text": "使用 copy，并在同步完成后验证两端数据库与依赖"
+          "text": "执行 copy，完成后核验目标库和依赖"
         }
       ],
       "correct": [
@@ -1603,9 +1603,9 @@
       ],
       "explanation": "区分 copy 与 move 的源库结果，并检查区域、更新策略、密钥等支持条件；原有 PITR 备份不会随操作搬迁。",
       "optionExplanations": {
-        "A": "改名不会执行跨实例数据库复制。",
-        "B": "不能把用户数据库复制等同于实例依赖和备份链的全部迁移。",
-        "C": "move 完成后会移除源库，不满足保留要求。",
+        "A": "move 完成后移除源库，不满足保留源库在线。",
+        "B": "PITR 恢复指定过去时间点，与在线 copy 的目标不同。",
+        "C": "持续复制连接与完成后独立使用的 copy 操作不同。",
         "D": "copy 完成后保留源库；仍需验证目标和依赖。"
       },
       "references": [
@@ -1622,19 +1622,19 @@
       "options": [
         {
           "id": "A",
-          "text": "验证监控、容量及恢复演练"
+          "text": "验证监控、容量与恢复演练"
         },
         {
           "id": "B",
-          "text": "认为 Azure 管理 OS 因此无需补丁策略"
+          "text": "启用 VM 自动修补后，就无需任何 SQL Server 补丁验证"
         },
         {
           "id": "C",
-          "text": "假定平台自动提供任意时间点恢复而无需配置"
+          "text": "只要 VM 快照存在，就可保证任意秒级数据库时间点还原"
         },
         {
           "id": "D",
-          "text": "规划 OS 与 SQL Server 补丁、备份和 HA，并验证自动化配置"
+          "text": "安排 OS/SQL 补丁、备份和 HA，并验证自动化配置"
         }
       ],
       "correct": [
@@ -1643,10 +1643,10 @@
       ],
       "explanation": "IaaS 提供控制权，同时需要建立可验证的维护、保护和恢复安排。",
       "optionExplanations": {
-        "A": "虚拟机运行不等于数据库运维目标已满足。",
-        "B": "VM 中的 OS 和 SQL 运维需要用户安排。",
-        "C": "不能把 PaaS 责任模型直接搬到 VM。",
-        "D": "IaaS 可利用工具自动化，但责任仍需明确。"
+        "A": "虚拟机在线不代表数据库恢复目标已满足。",
+        "B": "自动化机制仍需检查支持范围、维护窗口与验证。",
+        "C": "快照不自动等价于完整的原生备份与日志恢复链。",
+        "D": "IaaS 提供控制权，也保留相应维护责任。"
       },
       "references": [
         {
@@ -1662,19 +1662,19 @@
       "options": [
         {
           "id": "A",
-          "text": "检查池和单库指标，评估扩池或拆分热点数据库"
+          "text": "核对池与单库指标，评估扩池或拆出热点库"
         },
         {
           "id": "B",
-          "text": "把每个数据库上限都调高并保证总容量随之增加"
+          "text": "只提高每库资源上限，池总容量保持不变"
         },
         {
           "id": "C",
-          "text": "继续增加数据库且保持池容量不变"
+          "text": "只缩短自动暂停延迟，让弹性池在峰值暂停"
         },
         {
           "id": "D",
-          "text": "只更换管理员密码"
+          "text": "只把各库日志备份冗余改为异地冗余"
         }
       ],
       "correct": [
@@ -1683,9 +1683,9 @@
       "explanation": "弹性池共享资源，峰值重叠时也可能耗尽；要观察池与单库两个层面。",
       "optionExplanations": {
         "A": "从共享资源瓶颈出发制定容量调整。",
-        "B": "单库限制变化不会自动增加池总预算。",
-        "C": "可能加剧资源争用。",
-        "D": "不解决资源饱和。"
+        "B": "放宽单库限制不会增加池总预算。",
+        "C": "不符合弹性池预配共享资源模型，也不能处理峰值。",
+        "D": "备份冗余不解决计算资源争用。"
       },
       "references": [
         {
@@ -1701,19 +1701,19 @@
       "options": [
         {
           "id": "A",
-          "text": "配置 Entra 身份认证，为托管身份建立数据库用户并授予必要权限"
+          "text": "为托管身份建立 Entra 数据库用户并授权"
         },
         {
           "id": "B",
-          "text": "关闭数据库认证"
+          "text": "仅为应用身份分配 Azure SQL DB Contributor"
         },
         {
           "id": "C",
-          "text": "仅授予 Azure Reader 就保证可查询表"
+          "text": "为应用配置 SQL 登录，并把密码放入 Key Vault"
         },
         {
           "id": "D",
-          "text": "直接把逻辑服务器管理员密码写进前端"
+          "text": "只设置服务器的 Entra 管理员，不创建应用用户"
         }
       ],
       "correct": [
@@ -1722,9 +1722,9 @@
       "explanation": "身份认证、数据库用户与最小权限需配套；还应检查身份对象和服务端配置。",
       "optionExplanations": {
         "A": "托管身份令牌不替代数据库内授权。",
-        "B": "不提供合法的访问边界。",
-        "C": "控制面角色不等于数据权限。",
-        "D": "暴露高权限凭据。"
+        "B": "资源管理角色不自动授予 SQL 数据访问权限。",
+        "C": "仍需管理 SQL 密码，不符合免保存 SQL 密码的目标。",
+        "D": "不等价于给应用身份建立数据库用户与最小权限。"
       },
       "references": [
         {
@@ -1740,19 +1740,19 @@
       "options": [
         {
           "id": "A",
-          "text": "允许任意外部客户端自行选择 TenantId"
+          "text": "仅在第一次创建连接时设置一次 TenantId"
         },
         {
           "id": "B",
-          "text": "仅隐藏页面上的租户输入框"
+          "text": "允许请求直接指定任意 TenantId 后交给 RLS"
         },
         {
           "id": "C",
-          "text": "认为 RLS 可以替代身份认证"
+          "text": "只在应用查询中追加 TenantId，移除数据库安全策略"
         },
         {
           "id": "D",
-          "text": "可信应用设置并验证租户上下文，正确处理连接复用"
+          "text": "由可信应用验证租户并正确初始化连接上下文"
         }
       ],
       "correct": [
@@ -1760,9 +1760,9 @@
       ],
       "explanation": "RLS 谓词依赖可信输入；共享连接必须正确初始化上下文，并按风险约束直接访问。",
       "optionExplanations": {
-        "A": "可冒用其他租户。",
-        "B": "客户端显示不能约束数据库访问。",
-        "C": "RLS 依赖可信任的执行身份或上下文。",
+        "A": "连接复用可能服务不同租户，需正确初始化和验证上下文。",
+        "B": "RLS 依赖的上下文不可信，可能跨租户读取。",
+        "C": "不能保证漏加应用谓词的访问仍被限制。",
         "D": "防止前一请求上下文泄漏和身份伪造。"
       },
       "references": [
@@ -1779,19 +1779,19 @@
       "options": [
         {
           "id": "A",
-          "text": "只把应用日志级别改为 Error"
+          "text": "仅启用 Query Store 并按查询文本筛选敏感表"
         },
         {
           "id": "B",
-          "text": "数据库审计及适当目的地、保留与访问策略"
+          "text": "数据库审计，配置事件范围、目的地与保留"
         },
         {
           "id": "C",
-          "text": "只启用 TDE"
+          "text": "仅启用 Change Tracking 并保存同步版本"
         },
         {
           "id": "D",
-          "text": "仅配置索引使用统计"
+          "text": "仅启用 Defender 告警并保留触发的安全事件"
         }
       ],
       "correct": [
@@ -1799,10 +1799,10 @@
       ],
       "explanation": "审计需要匹配事件范围、存储和保留要求，并验证实际记录，不是启用开关即可保证合规。",
       "optionExplanations": {
-        "A": "可能漏掉数据库层的成功访问。",
+        "A": "性能历史不等价于符合要求的数据库审计。",
         "B": "记录所需事件并供集中审阅。",
-        "C": "加密不自动提供事件审计。",
-        "D": "统计不等价于安全审计。"
+        "C": "变更跟踪不记录完整数据库访问审计事件。",
+        "D": "安全威胁告警不替代所需访问事件的审计记录。"
       },
       "references": [
         {
@@ -1818,19 +1818,19 @@
       "options": [
         {
           "id": "A",
-          "text": "TDE"
+          "text": "仅使用 Always Encrypted，授权客户端正常解密"
         },
         {
           "id": "B",
-          "text": "动态数据掩码"
+          "text": "动态数据掩码 DDM"
         },
         {
           "id": "C",
-          "text": "故障转移组"
+          "text": "仅使用 RLS，允许客服读取所属部门的行"
         },
         {
           "id": "D",
-          "text": "页压缩"
+          "text": "仅使用 TDE 并保持客服 SELECT 权限"
         }
       ],
       "correct": [
@@ -1838,10 +1838,10 @@
       ],
       "explanation": "DDM 适合减少暴露，不应当作对抗恶意高权限查询的安全边界。",
       "optionExplanations": {
-        "A": "保护静态文件，不对合法查询做显示掩码。",
+        "A": "有密钥的客户端可解密原值，不自动实现客服所需显示掩码。",
         "B": "在查询结果中为非特权用户遮蔽显示。",
-        "C": "解决区域复制和切换。",
-        "D": "改变存储表示而非返回显示。"
+        "C": "限制行范围，不对可见行的手机号做部分遮蔽。",
+        "D": "合法查询得到原列值，不提供显示掩码。"
       },
       "references": [
         {
@@ -1857,19 +1857,19 @@
       "options": [
         {
           "id": "A",
-          "text": "两者都会自动实施逐租户行过滤"
+          "text": "TDE 加密数据库后，所有合法 SELECT 都只返回密文"
         },
         {
           "id": "B",
-          "text": "TDE 不阻止已获授权的 SQL 查询读取明文"
+          "text": "TDE 不阻止已授权的 SQL 查询读取明文"
         },
         {
           "id": "C",
-          "text": "Always Encrypted 需要兼容客户端及正确的密钥访问"
+          "text": "Always Encrypted 需要兼容客户端和正确的密钥权限"
         },
         {
           "id": "D",
-          "text": "Always Encrypted 与应用驱动无关"
+          "text": "不使用 enclave 时，随机化加密列仍可任意执行范围比较"
         }
       ],
       "correct": [
@@ -1878,10 +1878,10 @@
       ],
       "explanation": "按威胁模型选择加密层：磁盘保护、链路保护和客户端列加密各有边界。",
       "optionExplanations": {
-        "A": "行过滤需要独立的访问规则。",
-        "B": "TDE 重点是静态存储加密。",
-        "C": "客户端身份和密钥权限是重要边界。",
-        "D": "驱动支持影响加解密与参数处理。"
+        "A": "TDE 的存储层加密不改变合法查询的明文结果。",
+        "B": "它主要保护静态文件及相关备份。",
+        "C": "客户端与密钥访问是加解密的重要条件。",
+        "D": "普通 Always Encrypted 随机化加密不支持任意范围计算。"
       },
       "references": [
         {
@@ -1893,15 +1893,15 @@
     {
       "id": "Q48",
       "domainId": "security",
-      "stem": "应用要对 Always Encrypted 加密列执行受支持的更丰富计算，且允许受信安全 enclave 在验证后处理数据。应评估什么？",
+      "stem": "SQL Server 2022 on Windows 的应用要对 Always Encrypted 列执行受支持的更丰富计算；允许数据库服务器端的密钥与明文只在受信的安全 enclave 内被处理。应评估哪项能力？",
       "options": [
         {
           "id": "A",
-          "text": "只关闭客户端加密"
+          "text": "只把 Always Encrypted 列改成确定性加密"
         },
         {
           "id": "B",
-          "text": "只为列设置动态掩码"
+          "text": "只启用 TDE 并继续使用普通未加密列"
         },
         {
           "id": "C",
@@ -1909,7 +1909,7 @@
         },
         {
           "id": "D",
-          "text": "仅增加非聚集索引就支持所有运算"
+          "text": "只增加普通非聚集索引并保留原加密配置"
         }
       ],
       "correct": [
@@ -1917,15 +1917,15 @@
       ],
       "explanation": "Secure enclave 是明确的信任与计算边界变化，需检查平台、证明机制和查询支持。",
       "optionExplanations": {
-        "A": "破坏敏感数据保护要求。",
-        "B": "不是等价的保密计算。",
+        "A": "确定性加密支持等值场景，不等价于 enclave 的丰富机密计算。",
+        "B": "不能保持客户端列加密与 DBA 明文隔离目标。",
         "C": "扩展保密计算能力，但支持情况依平台、版本与配置。",
-        "D": "查询支持还受加密方案及功能限制。"
+        "D": "索引本身不赋予 enclave 计算能力。"
       },
       "references": [
         {
-          "title": "Always Encrypted",
-          "url": "https://learn.microsoft.com/en-us/sql/relational-databases/security/encryption/always-encrypted-database-engine"
+          "title": "Always Encrypted with secure enclaves",
+          "url": "https://learn.microsoft.com/en-us/sql/relational-databases/security/encryption/always-encrypted-enclaves"
         }
       ]
     },
@@ -1936,19 +1936,19 @@
       "options": [
         {
           "id": "A",
-          "text": "仅查看 TDE 是否打开"
+          "text": "只为当前公共出口 IP 增加服务器防火墙规则"
         },
         {
           "id": "B",
-          "text": "先删除全部数据库用户"
+          "text": "只把客户端重定向连接策略改为代理策略"
         },
         {
           "id": "C",
-          "text": "客户端实际 DNS 解析、私有区域链接及转发路径"
+          "text": "实际客户端的 DNS 解析、私有区域链接和转发"
         },
         {
           "id": "D",
-          "text": "直接使用私有 IP 替换连接串中的服务器名"
+          "text": "直接把连接串主机改为私有终结点的裸 IP"
         }
       ],
       "correct": [
@@ -1956,10 +1956,10 @@
       ],
       "explanation": "从实际应用环境检查 DNS 和路由；仅有私有终结点资源不证明流量已走私网。",
       "optionExplanations": {
-        "A": "与解析路径无关。",
-        "B": "不会修复 DNS。",
+        "A": "这可能允许公共访问，却不会把 DNS 解析改为私有地址。",
+        "B": "连接策略不替代私有 DNS 与网络路径配置。",
         "C": "正确配置需要让正常服务器 FQDN 解析到私有路径。",
-        "D": "该服务要求使用正确 FQDN。"
+        "D": "连接 Azure SQL Database 应使用正常服务器 FQDN。"
       },
       "references": [
         {
@@ -1975,19 +1975,19 @@
       "options": [
         {
           "id": "A",
-          "text": "立即为所有用户授予 db_owner"
+          "text": "只授予该用户 Azure SQL Server Contributor"
         },
         {
           "id": "B",
-          "text": "禁用 TLS"
+          "text": "只把客户端出口加入服务器级 IP 允许列表"
         },
         {
           "id": "C",
-          "text": "只扩大 IP 防火墙规则"
+          "text": "只把过程重新编译后由原用户重试"
         },
         {
           "id": "D",
-          "text": "检查执行身份及过程 EXECUTE 权限、依赖权限链"
+          "text": "执行身份、过程 EXECUTE 与依赖权限链"
         }
       ],
       "correct": [
@@ -1995,9 +1995,9 @@
       ],
       "explanation": "认证回答是谁，授权回答能做什么；应修正具体权限。",
       "optionExplanations": {
-        "A": "权限扩大且掩盖根因。",
-        "B": "与对象授权无关且削弱保护。",
-        "C": "不能解决已连接后的对象授权。",
+        "A": "资源管理角色不补足过程的 SQL 执行权限。",
+        "B": "已经连接成功，IP 准入不解决对象级授权。",
+        "C": "重编译不会授予用户缺失的执行权限。",
         "D": "连接成功表明需要聚焦授权。"
       },
       "references": [
@@ -2010,39 +2010,39 @@
     {
       "id": "Q51",
       "domainId": "security",
-      "stem": "管理员移除了角色上的 SELECT 授权，用户仍可读表。应先检查什么？",
+      "stem": "SQL Server 中 reportUser 同时属于 roleA 和 roleB，两角色均获授 dbo.Sales 的 SELECT，没有 DENY。管理员执行 `REVOKE SELECT ON OBJECT::dbo.Sales FROM roleA;` 后，该用户能否读取该表？",
       "options": [
         {
           "id": "A",
-          "text": "认为 REVOKE 一定等同显式 DENY"
+          "text": "不可读，REVOKE 会同时撤回全部角色的授权"
         },
         {
           "id": "B",
-          "text": "其他角色成员关系、直接授权和有效权限"
+          "text": "仍可读，roleB 的 SELECT 授权仍有效"
         },
         {
           "id": "C",
-          "text": "只清理 Query Store"
+          "text": "不可读，REVOKE 等价于对用户显式 DENY"
         },
         {
           "id": "D",
-          "text": "先重建表索引"
+          "text": "仅断开并重新连接后才自动获得 roleB 权限"
         }
       ],
       "correct": [
         "B"
       ],
-      "explanation": "排查权限要检查所有来源；区分 GRANT、REVOKE 与 DENY 的语义。",
+      "explanation": "权限可能经多个角色或直接授权累积。题设无 DENY，撤回 roleA 授权后仍可通过 roleB 读取；排障应检查有效权限与全部来源。",
       "optionExplanations": {
-        "A": "REVOKE 移除指定授权，不是全面拒绝。",
-        "B": "权限可能来自多个来源。",
-        "C": "不会消除角色或直接授权。",
-        "D": "不改变权限来源。"
+        "A": "REVOKE 仅作用于指定授权来源。",
+        "B": "移除 roleA 的授权不消除从 roleB 获得的权限。",
+        "C": "移除授权与显式拒绝的含义不同。",
+        "D": "题设 roleB 权限一直有效，并非本次新增授权。"
       },
       "references": [
         {
-          "title": "Azure SQL 安全概述",
-          "url": "https://learn.microsoft.com/en-us/azure/azure-sql/database/security-overview"
+          "title": "对象权限 REVOKE",
+          "url": "https://learn.microsoft.com/en-us/sql/t-sql/statements/revoke-object-permissions-transact-sql"
         }
       ]
     },
@@ -2053,19 +2053,19 @@
       "options": [
         {
           "id": "A",
-          "text": "只开自动调优"
+          "text": "只使用 system-versioned temporal table 保存历史"
         },
         {
           "id": "B",
-          "text": "只用动态数据掩码"
+          "text": "只使用 CDC 记录业务表变更"
         },
         {
           "id": "C",
-          "text": "Ledger 及受保护的摘要验证流程"
+          "text": "Ledger 与受保护的数据库摘要验证"
         },
         {
           "id": "D",
-          "text": "只增加 vCore"
+          "text": "只将数据库审计日志保存在同一管理员可修改的位置"
         }
       ],
       "correct": [
@@ -2073,10 +2073,10 @@
       ],
       "explanation": "Ledger 提供篡改可发现性，需妥善保存和验证摘要；它不替代授权、备份或隐私保护。",
       "optionExplanations": {
-        "A": "不提供历史防篡改验证。",
-        "B": "改变显示，不能证明历史完整性。",
+        "A": "保存版本历史不等价于 Ledger 的密码学篡改证据。",
+        "B": "CDC 用于捕获变更，不提供相同的 Ledger 完整性证明。",
         "C": "提供可加密验证的防篡改证据。",
-        "D": "与完整性证明无关。"
+        "D": "缺少受保护摘要与验证，不能单独证明表历史未被篡改。"
       },
       "references": [
         {
@@ -2088,118 +2088,122 @@
     {
       "id": "Q53",
       "domainId": "security",
-      "stem": "审计日志可能包含敏感 SQL 与参数。怎样处理最合理？",
+      "stem": "SQL Server 2022 的 AppKey 对称密钥由 AppCert 证书保护，证书与主密钥均已可用，AppKey 尚未在当前会话打开。调用 ENCRYPTBYKEY 前应先执行哪条语句？",
       "options": [
         {
           "id": "A",
-          "text": "允许所有租户读取集中日志"
+          "text": "`CLOSE SYMMETRIC KEY AppKey;`"
         },
         {
           "id": "B",
-          "text": "认为启用审计自动满足所有法规"
+          "text": "`ALTER DATABASE Sales SET ENCRYPTION ON;`"
         },
         {
           "id": "C",
-          "text": "限制日志读取权限，配置合适保留并验证采集范围"
+          "text": "`OPEN SYMMETRIC KEY AppKey DECRYPTION BY CERTIFICATE AppCert;`"
         },
         {
           "id": "D",
-          "text": "把日志永久公开以便排障"
+          "text": "`OPEN MASTER KEY DECRYPTION BY PASSWORD='<主密钥密码>';`"
         }
       ],
       "correct": [
         "C"
       ],
-      "explanation": "审计有助于追踪活动，但日志访问、保留和审阅流程同样重要。",
+      "explanation": "区分 TDE、数据库主密钥、证书与会话中的对称密钥。使用 ENCRYPTBYKEY 前需打开对应对称密钥；保护关系与权限仍应已正确配置。",
       "optionExplanations": {
-        "A": "可能暴露其他租户活动。",
-        "B": "合规还依赖策略与实际控制。",
-        "C": "日志本身也应受保护。",
-        "D": "扩大数据泄漏风险。"
+        "A": "关闭密钥与目标相反。",
+        "B": "设置 TDE 不替代显式打开用于列值加密的对称密钥。",
+        "C": "先在当前会话打开对称密钥，供后续 ENCRYPTBYKEY 使用。",
+        "D": "主密钥可用不表示 AppKey 已在当前会话打开。"
       },
       "references": [
         {
-          "title": "Azure SQL 审计",
-          "url": "https://learn.microsoft.com/en-us/azure/azure-sql/database/auditing-overview"
+          "title": "使用对称密钥加密列",
+          "url": "https://learn.microsoft.com/en-us/sql/relational-databases/security/encryption/encrypt-a-column-of-data"
         }
       ]
     },
     {
       "id": "Q54",
       "domainId": "security",
-      "stem": "应用只需执行 dbo.usp_ProcessOrders，不应直接改表。哪些操作最符合最小权限？（选择两项）",
+      "stem": "appUser 与自定义角色 app_exec 已存在，角色尚无权限且用户尚未加入。要求通过该角色只允许执行 dbo.usp_ProcessOrders，不直接授予用户权限。应执行哪两条语句？（选择两项）",
       "options": [
         {
           "id": "A",
-          "text": "授予该过程所需 EXECUTE 并测试依赖访问"
+          "text": "`GRANT EXECUTE ON OBJECT::dbo.usp_ProcessOrders TO app_exec;`"
         },
         {
           "id": "B",
-          "text": "授予所有表的无条件 UPDATE"
+          "text": "`ALTER ROLE db_datawriter ADD MEMBER appUser;`"
         },
         {
           "id": "C",
-          "text": "为执行职责建立专用数据库角色"
+          "text": "`ALTER ROLE app_exec ADD MEMBER appUser;`"
         },
         {
           "id": "D",
-          "text": "直接加入 db_owner 避免报错"
+          "text": "`GRANT EXECUTE TO app_exec;`"
         }
       ],
       "correct": [
         "A",
         "C"
       ],
-      "explanation": "先授予最小对象权限，再验证过程中的权限链与动态 SQL 等边界。",
+      "explanation": "先向角色授予指定过程的对象级 EXECUTE，再用 ALTER ROLE ... ADD MEMBER 分配成员。过程内部访问仍需检查所有权链或执行上下文。",
       "optionExplanations": {
-        "A": "验证过程权限和依赖边界是否满足。",
-        "B": "扩大直接修改面。",
-        "C": "角色可集中表达职责与成员。",
-        "D": "远超职责所需。"
+        "A": "只授权指定过程。",
+        "B": "允许直接修改用户表，超出仅执行过程的需求。",
+        "C": "将用户加入已配置对象权限的角色。",
+        "D": "数据库级 EXECUTE 范围过大。"
       },
       "references": [
         {
-          "title": "Azure SQL 安全概述",
-          "url": "https://learn.microsoft.com/en-us/azure/azure-sql/database/security-overview"
+          "title": "对象权限 GRANT",
+          "url": "https://learn.microsoft.com/en-us/sql/t-sql/statements/grant-object-permissions-transact-sql"
+        },
+        {
+          "title": "ALTER ROLE",
+          "url": "https://learn.microsoft.com/en-us/sql/t-sql/statements/alter-role-transact-sql"
         }
       ]
     },
     {
       "id": "Q55",
       "domainId": "security",
-      "stem": "数据分类发现一列可能含身份证号。完成分类标签后，还需要什么？",
+      "stem": "SQL Server 的 Sales 库尚未启用 Change Tracking，dbo.Orders 已有主键。同步程序只需识别自上次版本后变更的主键，不要求保留每次更新前后的列值。哪组配置启用所需功能？",
       "options": [
         {
           "id": "A",
-          "text": "认定所有查询都会自动遮蔽该列"
+          "text": "只执行 `ALTER TABLE dbo.Orders ENABLE CHANGE_TRACKING;`"
         },
         {
           "id": "B",
-          "text": "认定备份已无需访问控制"
+          "text": "只执行 `ALTER DATABASE Sales SET CHANGE_TRACKING = ON;`"
         },
         {
           "id": "C",
-          "text": "按数据敏感度实施授权、加密、审计等控制"
+          "text": "`ALTER DATABASE Sales SET CHANGE_TRACKING = ON;`，随后在 Sales 中执行 `ALTER TABLE dbo.Orders ENABLE CHANGE_TRACKING;`"
         },
         {
           "id": "D",
-          "text": "认定列已自动被客户端加密"
+          "text": "将数据库恢复模式改为 FULL，并开始日志备份"
         }
       ],
       "correct": [
         "C"
       ],
-      "explanation": "发现和分类帮助识别保护对象，实际安全能力仍需分别实施。",
+      "explanation": "Change Tracking 有数据库和表两个启用层级。它适合识别哪些主键发生变化；若要读取旧/新列值历史，应另行评估 CDC 等机制，并验证同步版本仍在保留期内。",
       "optionExplanations": {
-        "A": "标签不自动创建掩码规则。",
-        "B": "备份仍可能含敏感数据。",
-        "C": "分类是治理输入，不自动替代保护措施。",
-        "D": "标签不等于 Always Encrypted。"
+        "A": "题设数据库级尚未启用，缺少先决步骤。",
+        "B": "数据库开关不自动为所有用户表启用跟踪。",
+        "C": "Change Tracking 必须先在数据库级启用，再在表级启用；被跟踪表需有主键。",
+        "D": "恢复模式与备份链不替代 Change Tracking 配置。"
       },
       "references": [
         {
-          "title": "Azure SQL 安全概述",
-          "url": "https://learn.microsoft.com/en-us/azure/azure-sql/database/security-overview"
+          "title": "启用与禁用 Change Tracking",
+          "url": "https://learn.microsoft.com/en-us/sql/relational-databases/track-changes/enable-and-disable-change-tracking-sql-server"
         }
       ]
     },
@@ -2210,19 +2214,19 @@
       "options": [
         {
           "id": "A",
-          "text": "可限制允许的虚拟网络来源，但不等于创建私有终结点"
+          "text": "可按子网限制来源，但仍不同于 Private Endpoint"
         },
         {
           "id": "B",
-          "text": "逻辑服务器自动获得子网内私有 IP"
+          "text": "服务终结点使逻辑服务器自动获得子网中的私有 IP"
         },
         {
           "id": "C",
-          "text": "无需设置任何数据库用户"
+          "text": "VNet 规则允许指定子网后便无需 SQL 身份认证"
         },
         {
           "id": "D",
-          "text": "所有来源自动获得 SQL 数据权限"
+          "text": "启用服务终结点会自动禁止所有其他已允许来源"
         }
       ],
       "correct": [
@@ -2231,9 +2235,9 @@
       "explanation": "区分网络来源限制、私有地址、认证和数据授权，不能互相替代。",
       "optionExplanations": {
         "A": "服务终结点与 Private Link 的网络模型不同。",
-        "B": "私有终结点才对应此类私有地址。",
-        "C": "用户和权限仍需配置。",
-        "D": "网络通达不等于身份与授权。"
+        "B": "服务终结点不等价于 Private Endpoint 的私有网卡地址。",
+        "C": "网络准入不授予数据库用户与对象权限。",
+        "D": "仍需审查服务器的其他网络访问设置与规则。"
       },
       "references": [
         {
@@ -2249,19 +2253,19 @@
       "options": [
         {
           "id": "A",
-          "text": "只修改数据库兼容级别"
+          "text": "只创建同名 SQL 登录，允许系统生成新 SID"
         },
         {
           "id": "B",
-          "text": "直接删除业务表"
+          "text": "只将数据库用户加入 db_datareader"
         },
         {
           "id": "C",
-          "text": "核实用户与登录 SID，并使用适当映射或保留原登录 SID"
+          "text": "核对 SID，保留原 SID 或修复用户登录映射"
         },
         {
           "id": "D",
-          "text": "仅增加连接池大小"
+          "text": "仅把应用连接的初始数据库改为 master"
         }
       ],
       "correct": [
@@ -2269,10 +2273,10 @@
       ],
       "explanation": "跨实例迁移需处理登录与用户映射；可在确认身份后使用 ALTER USER ... WITH LOGIN 等机制。",
       "optionExplanations": {
-        "A": "不能修复 SID 关联。",
-        "B": "会造成数据损失且不解决映射。",
+        "A": "登录名称相同不保证 SID 与库内用户匹配。",
+        "B": "用户与登录映射失败不能靠角色成员关系修复。",
         "C": "登录名相同并不保证 SID 相同。",
-        "D": "不修复身份映射。"
+        "D": "绕开目标库不能恢复目标库的用户映射。"
       },
       "references": [
         {
@@ -2284,39 +2288,39 @@
     {
       "id": "Q58",
       "domainId": "security",
-      "stem": "通过 Entra 创建数据库用户时，执行者无法解析目标身份对象。应先检查什么？",
+      "stem": "SQL Server 已为 dbo.Orders 配置 CDC 捕获实例 dbo_Orders，所需列为 int 或 nvarchar(100)、均被捕获，LSN 范围有效。要求取得区间内每次更新的前后值，包括同一主键的多次更新。应使用什么？",
       "options": [
         {
           "id": "A",
-          "text": "目标身份、Entra 管理员与所需目录解析权限配置"
+          "text": "`cdc.fn_cdc_get_all_changes_dbo_Orders(@from_lsn, @to_lsn, N'all update old')`"
         },
         {
           "id": "B",
-          "text": "把数据库扩容到最大"
+          "text": "`cdc.fn_cdc_get_all_changes_dbo_Orders(@from_lsn, @to_lsn, N'all')`"
         },
         {
           "id": "C",
-          "text": "先开放所有公共 IP"
+          "text": "`CHANGETABLE(CHANGES dbo.Orders, @last_sync_version)`"
         },
         {
           "id": "D",
-          "text": "禁用所有审计"
+          "text": "只读取 dbo.Orders 的当前行并比较最后更新时间"
         }
       ],
       "correct": [
         "A"
       ],
-      "explanation": "确认身份实际存在及执行路径所需权限，避免通过扩大 SQL 管理员权限掩盖目录配置问题。",
+      "explanation": "区分“哪些行变了”和“每次怎样变”：本题需要 CDC 的全部变更，并选择 all update old 获取更新前后值。不能用 Change Tracking 或当前表值替代变更历史。",
       "optionExplanations": {
-        "A": "用户创建依赖有效身份及相应授权。",
-        "B": "资源大小不补足目录权限。",
-        "C": "目录对象解析不是开放网络即可解决。",
-        "D": "不解决对象解析或权限问题。"
+        "A": "all update old 为更新返回前后两行，并保留范围内各次变更。",
+        "B": "all 返回更新后的值，不返回题设要求的更新前值。",
+        "C": "Change Tracking 主要标识变更主键，不保存各次更新的前后列值。",
+        "D": "无法取回已被后续更新覆盖的全部中间版本。"
       },
       "references": [
         {
-          "title": "数据库用户",
-          "url": "https://learn.microsoft.com/en-us/sql/relational-databases/security/authentication-access/create-a-database-user"
+          "title": "CDC 全部变更函数",
+          "url": "https://learn.microsoft.com/en-us/sql/relational-databases/system-functions/cdc-fn-cdc-get-all-changes-capture-instance-transact-sql"
         }
       ]
     },
@@ -2327,19 +2331,19 @@
       "options": [
         {
           "id": "A",
-          "text": "结合参数、执行次数和负载变化分析"
+          "text": "结合实际参数、执行次数、负载变化分析"
         },
         {
           "id": "B",
-          "text": "比较同一查询的计划变化及各时间段运行统计"
+          "text": "比较同一查询的计划与各时间窗口运行统计"
         },
         {
           "id": "C",
-          "text": "只取发布前后各一次最快执行进行比较"
+          "text": "只根据 CPU 升高就强制每个查询使用同一索引"
         },
         {
           "id": "D",
-          "text": "仅凭 CPU 高就立即清空全实例缓存"
+          "text": "只比较不同参数下最快一次执行，不看时间窗口"
         }
       ],
       "correct": [
@@ -2348,10 +2352,10 @@
       ],
       "explanation": "先把回归限定到查询、计划和负载，再决定是否临时强制已知良好计划或进一步优化。",
       "optionExplanations": {
-        "A": "避免把业务流量改变误当计划问题。",
-        "B": "有助定位计划回归与资源变化。",
-        "C": "无法代表整体延迟和分布。",
-        "D": "会丢失线索并造成重新编译开销。"
+        "A": "用于区分计划变化与输入/流量变化。",
+        "B": "定位计划切换与性能回归之间的联系。",
+        "C": "没有建立目标查询与访问路径的证据。",
+        "D": "参数与采样差异可能掩盖真实回归。"
       },
       "references": [
         {
@@ -2367,19 +2371,19 @@
       "options": [
         {
           "id": "A",
-          "text": "删除全部 Query Store 历史"
+          "text": "先清空实例所有计划缓存并观察是否随机换回旧计划"
         },
         {
           "id": "B",
-          "text": "通过 Query Store 强制已验证的旧计划并持续监控"
+          "text": "用 Query Store 强制已验证的旧计划并监视"
         },
         {
           "id": "C",
-          "text": "永久关闭所有统计信息更新"
+          "text": "把数据库整体降兼容级别，不检查其他查询"
         },
         {
           "id": "D",
-          "text": "对所有查询强制 MAXDOP 1"
+          "text": "对该查询始终使用 OPTION(RECOMPILE)"
         }
       ],
       "correct": [
@@ -2387,10 +2391,10 @@
       ],
       "explanation": "计划强制应基于证据并监视失败或负载变化，不能保证长期始终最优。",
       "optionExplanations": {
-        "A": "破坏比较依据，不提供稳定计划。",
+        "A": "影响范围大，且不能稳定选择已验证的目标计划。",
         "B": "可作为计划回归的针对性缓解手段。",
-        "C": "可能使其他计划更差。",
-        "D": "缺乏与此回归的直接证据。"
+        "C": "可能广泛改变优化行为，缺乏针对性。",
+        "D": "可能是其他场景的策略，但不直接恢复已验证的历史计划。"
       },
       "references": [
         {
@@ -2406,19 +2410,19 @@
       "options": [
         {
           "id": "A",
-          "text": "认定只要索引名字没变就无需检查统计信息"
+          "text": "仅按当前碎片率重组相关索引"
         },
         {
           "id": "B",
-          "text": "核对统计信息、数据倾斜与谓词，再做针对性修正"
+          "text": "检查统计信息、数据倾斜及谓词"
         },
         {
           "id": "C",
-          "text": "只增加网络带宽"
+          "text": "只提高 MAXDOP 并保留原估计数据"
         },
         {
           "id": "D",
-          "text": "只修改应用页面颜色"
+          "text": "先固定估计 10 行的新计划"
         }
       ],
       "correct": [
@@ -2426,10 +2430,10 @@
       ],
       "explanation": "从估计与实际差异追查输入，验证修正后的计划和业务负载表现。",
       "optionExplanations": {
-        "A": "统计信息与数据分布仍可能变化。",
+        "A": "物理碎片不能直接修复统计分布导致的估计偏差。",
         "B": "估计偏差可能影响连接方式与内存授予。",
-        "C": "不能直接解释计划内部估计偏差。",
-        "D": "与数据库执行成本无关。"
+        "C": "增加并行度不修正基数估计来源。",
+        "D": "可能把错误估计造成的回归固定下来。"
       },
       "references": [
         {
@@ -2523,19 +2527,19 @@
       "options": [
         {
           "id": "A",
-          "text": "只查看数据库文件大小"
+          "text": "只查看 Query Store 聚合运行统计"
         },
         {
           "id": "B",
-          "text": "Extended Events 会话及适当事件和目标"
+          "text": "Extended Events 的死锁事件与事件目标"
         },
         {
           "id": "C",
-          "text": "仅增加登录审计保留期"
+          "text": "只轮询 sys.dm_exec_requests 的瞬时快照"
         },
         {
           "id": "D",
-          "text": "只看一个瞬时 CPU 数值"
+          "text": "只打开执行计划图中的 Key Lookup 算子"
         }
       ],
       "correct": [
@@ -2543,10 +2547,10 @@
       ],
       "explanation": "事件采集应限定范围和开销，死锁图帮助定位资源顺序、事务范围与查询问题。",
       "optionExplanations": {
-        "A": "不能揭示死锁参与者。",
+        "A": "有助看性能变化，但不替代死锁图的参与者与资源关系。",
         "B": "可采集死锁等引擎事件。",
-        "C": "不能替代死锁图。",
-        "D": "无法解释锁依赖环。"
+        "C": "死锁很快被解除，轮询不保证捕获完整依赖环。",
+        "D": "算子信息不等价于死锁图。"
       },
       "references": [
         {
@@ -2562,19 +2566,19 @@
       "options": [
         {
           "id": "A",
-          "text": "sleeping 必然不持锁"
+          "text": "sleeping 表示当前无请求，因此不可能持有事务锁"
         },
         {
           "id": "B",
-          "text": "没有当前请求也可能因未提交事务继续持锁"
+          "text": "会话虽无当前请求，未提交事务仍可能持锁"
         },
         {
           "id": "C",
-          "text": "所有等待者都是头部阻塞源"
+          "text": "只 KILL 下游等待会话即可提交源事务"
         },
         {
           "id": "D",
-          "text": "增加查询超时即可释放该事务锁"
+          "text": "仅增大客户端查询超时即可释放源锁"
         }
       ],
       "correct": [
@@ -2582,10 +2586,10 @@
       ],
       "explanation": "连接空闲不代表事务关闭；处理源头时还应评估回滚时间和业务影响。",
       "optionExplanations": {
-        "A": "会话状态不等于事务结束。",
+        "A": "连接空闲不等于事务已提交。",
         "B": "需要检查事务及应用提交/回滚路径。",
-        "C": "等待会话与阻塞源不同。",
-        "D": "超时设置不保证正确结束源事务。"
+        "C": "终止等待者不提交头部阻塞源的事务。",
+        "D": "超时不自动修正源端的事务边界。"
       },
       "references": [
         {
@@ -2640,19 +2644,19 @@
       "options": [
         {
           "id": "A",
-          "text": "并发、等待与相关查询的资源消耗"
+          "text": "检查并发、等待与相关查询的资源消耗"
         },
         {
           "id": "B",
-          "text": "只修改数据库显示名称"
+          "text": "tempdb 空间充足即可排除内存授予不足"
         },
         {
           "id": "C",
-          "text": "实际计划中的估计/实际行数和内存授予信息"
+          "text": "检查实际计划的估计/实际行数与内存授予"
         },
         {
           "id": "D",
-          "text": "直接认为所有 tempdb 写入都等于磁盘损坏"
+          "text": "仅增大客户端超时，便可认定内存问题已经解决"
         }
       ],
       "correct": [
@@ -2661,10 +2665,10 @@
       ],
       "explanation": "内存压力与溢出需要结合计划、估计和并发分析，再评估索引、查询或内存反馈等措施。",
       "optionExplanations": {
-        "A": "需要判断是否存在整体资源争用。",
-        "B": "不改变内存授予。",
-        "C": "估计误差会影响授予与溢出。",
-        "D": "溢出不代表物理损坏。"
+        "A": "确定整体授予压力与并发资源竞争。",
+        "B": "磁盘空间充足不代表算子获得足够内存。",
+        "C": "估计差异可能导致授予不足和溢出。",
+        "D": "延长等待不修正授予、估计或并发原因。"
       },
       "references": [
         {
@@ -2680,19 +2684,19 @@
       "options": [
         {
           "id": "A",
-          "text": "认为 Resource Governor 会自动修复所有慢 SQL"
+          "text": "只把报表查询 MAXDOP 调为 1"
         },
         {
           "id": "B",
-          "text": "只增加报表查询超时"
+          "text": "只拆分为两个登录，不配置分类器与工作负荷组"
         },
         {
           "id": "C",
-          "text": "分类器、工作负荷组及资源池"
+          "text": "分类器、工作负荷组与资源池"
         },
         {
           "id": "D",
-          "text": "只把报表登录加入 db_owner"
+          "text": "只设置实例 max server memory"
         }
       ],
       "correct": [
@@ -2700,10 +2704,10 @@
       ],
       "explanation": "资源治理适合区分负载预算；需检查版本、版本类别及策略效果，不应直接套用到不支持的平台。",
       "optionExplanations": {
-        "A": "资源管理不是查询改写。",
-        "B": "等待更久不能限制争用。",
+        "A": "限制单查询并行度不等于按工作负载分配整体资源预算。",
+        "B": "身份不同本身不建立资源治理策略。",
         "C": "将连接分类并为不同负载设置资源策略。",
-        "D": "增加权限不隔离资源。"
+        "D": "实例总内存限制不区分报表与 OLTP 工作负载。"
       },
       "references": [
         {
@@ -2719,19 +2723,19 @@
       "options": [
         {
           "id": "A",
-          "text": "只发送账单而不观察效果"
+          "text": "所有自动调优动作执行一次后都永久保留"
         },
         {
           "id": "B",
-          "text": "自动删除整个数据库"
+          "text": "只记录调优历史，回归时必须由 DBA 手工回退"
         },
         {
           "id": "C",
-          "text": "无论效果如何永久保留所有修改"
+          "text": "只重新生成建议，不处理已应用的回归操作"
         },
         {
           "id": "D",
-          "text": "验证效果并在没有收益或回归时回退相应操作"
+          "text": "验证收益，并在无收益或回归时回退相应操作"
         }
       ],
       "correct": [
@@ -2739,9 +2743,9 @@
       ],
       "explanation": "仍应监视调优状态与业务表现；具体可用选项因 SQL Database、MI 等平台而异。",
       "optionExplanations": {
-        "A": "调优需要观测负载。",
-        "B": "不是调优回退方式。",
-        "C": "不符合自动调优验证机制。",
+        "A": "与自动验证、无收益时回退机制不符。",
+        "B": "自动调优包含验证和相应回退机制。",
+        "C": "未表达该能力的自动回退行为。",
         "D": "自动验证和回退是其重要机制。"
       },
       "references": [
@@ -2758,19 +2762,19 @@
       "options": [
         {
           "id": "A",
-          "text": "结合页数、碎片、工作负载及维护开销选择操作"
+          "text": "结合页数、使用负载、碎片与维护开销选择操作"
         },
         {
           "id": "B",
-          "text": "认为重建索引会消除所有慢查询"
+          "text": "仅按固定碎片阈值对所有索引每日 REBUILD"
         },
         {
           "id": "C",
-          "text": "忽略日志和锁开销只看碎片百分比"
+          "text": "只运行 UPDATE STATISTICS 并视为所有索引均已重建"
         },
         {
           "id": "D",
-          "text": "对只有几页的小索引也保证重建收益很大"
+          "text": "持续 SHRINK 后再 REBUILD，保证日常空间最小"
         }
       ],
       "correct": [
@@ -2779,9 +2783,9 @@
       "explanation": "维护应由实际证据驱动，并评估资源、日志、锁与维护窗口。",
       "optionExplanations": {
         "A": "按收益安排重组、重建或不操作。",
-        "B": "查询、阻塞和容量问题不一定由碎片引起。",
-        "C": "可能影响业务和日志容量。",
-        "D": "小索引不一定受益。"
+        "B": "忽略页数、收益、资源和维护窗口。",
+        "C": "统计信息维护与物理索引维护不同。",
+        "D": "反复收缩可能增加碎片与资源开销，不宜作为无条件维护方案。"
       },
       "references": [
         {
@@ -2793,74 +2797,78 @@
     {
       "id": "Q71",
       "domainId": "performance",
-      "stem": "SQL Server 2022 的数据库兼容级别仍为 140，希望评估需要级别 160 的 IQP 功能。哪些准备合理？（选择两项）",
+      "stem": "SQL Server 2022 的 Sales 库兼容级别为 140，数据库作用域 PARAMETER_SENSITIVE_PLAN_OPTIMIZATION 已显式设为 OFF，PARAMETER_SNIFFING 为 ON。要允许符合条件的查询使用 PSP，应调整哪两项？（选择两项）",
       "options": [
         {
           "id": "A",
-          "text": "保留 Query Store 基线并比较升级前后的关键查询"
+          "text": "`ALTER DATABASE Sales SET COMPATIBILITY_LEVEL = 160;`"
         },
         {
           "id": "B",
-          "text": "先确认功能先决条件，在测试环境升级兼容级别并回归关键负载"
+          "text": "在 Sales 中执行 `ALTER DATABASE SCOPED CONFIGURATION SET PARAMETER_SENSITIVE_PLAN_OPTIMIZATION = ON;`"
         },
         {
           "id": "C",
-          "text": "在生产直接升级且无需基线"
+          "text": "在 Sales 中执行 `ALTER DATABASE SCOPED CONFIGURATION SET PARAMETER_SNIFFING = OFF;`"
         },
         {
           "id": "D",
-          "text": "仅更新客户端 SSMS 就保证启用"
+          "text": "将 Sales 的 AUTO_UPDATE_STATISTICS 设置为 OFF"
         }
       ],
       "correct": [
         "A",
         "B"
       ],
-      "explanation": "升级需要评估功能条件和计划回归，可借 Query Store 保留基线与观察变化。",
+      "explanation": "题设同时存在兼容级别不足和功能被显式关闭两个障碍，需分别处理。PSP 是否实际生成计划变体还取决于查询资格与数据分布，开关打开不代表每个查询都生成多计划。",
       "optionExplanations": {
-        "A": "升级可能改变计划，基线有助验证和定位回归。",
-        "B": "功能受版本、级别和配置共同影响。",
-        "C": "可能出现计划与性能变化。",
-        "D": "客户端版本不决定引擎兼容级别。"
+        "A": "SQL Server 2022 PSP 需要相应兼容级别。",
+        "B": "恢复被显式关闭的功能开关。",
+        "C": "关闭参数嗅探不用于启用题设的 PSP。",
+        "D": "关闭统计更新不是 PSP 的启用步骤。"
       },
       "references": [
         {
-          "title": "智能查询处理",
-          "url": "https://learn.microsoft.com/en-us/sql/relational-databases/performance/intelligent-query-processing-details"
+          "title": "PSP 优化",
+          "url": "https://learn.microsoft.com/en-us/sql/relational-databases/performance/parameter-sensitive-plan-optimization"
+        },
+        {
+          "title": "数据库作用域配置",
+          "url": "https://learn.microsoft.com/en-us/sql/t-sql/statements/alter-database-scoped-configuration-transact-sql"
         }
       ]
     },
     {
       "id": "Q72",
       "domainId": "performance",
-      "stem": "SQL Server 某业务库需要不同 MAXDOP 设置，希望尽量不影响同实例其他库。应优先评估什么？",
+      "stem": "在目标 SQL Server 业务库的上下文中，希望默认 MAXDOP 为 4，尽量不影响同实例其他库。应优先选哪条语句？",
       "options": [
         {
           "id": "A",
-          "text": "通过 TDE 设置并行度"
+          "text": "`EXEC sp_configure 'max degree of parallelism', 4; RECONFIGURE;`"
         },
         {
           "id": "B",
-          "text": "无条件更改实例级 MAXDOP"
+          "text": "仅在一条报表查询后添加 `OPTION(MAXDOP 4)`"
         },
         {
           "id": "C",
-          "text": "数据库作用域配置中的 MAXDOP"
+          "text": "`ALTER DATABASE SCOPED CONFIGURATION SET MAXDOP = 4;`"
         },
         {
           "id": "D",
-          "text": "只更改该库名称"
+          "text": "仅把工作负荷组的 MAX_DOP 设置为 4"
         }
       ],
       "correct": [
         "C"
       ],
-      "explanation": "配置应落在适当作用域；还需理解查询提示、资源治理等其他配置的影响。",
+      "explanation": "识别配置作用域：题设要求数据库默认值，选数据库作用域配置。查询提示或 Resource Governor 限制仍可能影响实际并行度。",
       "optionExplanations": {
-        "A": "TDE 不是并行度配置机制。",
-        "B": "影响范围覆盖其他库。",
-        "C": "可在数据库边界表达相应设置。",
-        "D": "不设置并行度。"
+        "A": "设置实例级默认值，会影响其他数据库。",
+        "B": "只约束该查询，不设置整个业务库默认值。",
+        "C": "在当前数据库边界设置默认并行度。",
+        "D": "按工作负载治理，不等价于当前库的默认作用域配置。"
       },
       "references": [
         {
@@ -2876,19 +2884,19 @@
       "options": [
         {
           "id": "A",
-          "text": "忽略错误直到应用完全失败"
+          "text": "先执行 REPAIR_ALLOW_DATA_LOSS，再评估备份能否恢复"
         },
         {
           "id": "B",
-          "text": "先评估并演练从良好备份恢复，保护证据并分析根因"
+          "text": "优先评估从良好备份还原，并保留损坏证据"
         },
         {
           "id": "C",
-          "text": "不经评估直接在生产运行该修复"
+          "text": "只执行索引 REBUILD 并忽略 CHECKDB 的分配错误"
         },
         {
           "id": "D",
-          "text": "仅运行 UPDATE STATISTICS 并宣称损坏已修好"
+          "text": "仅更新统计信息并清空计划缓存后继续生产"
         }
       ],
       "correct": [
@@ -2896,10 +2904,10 @@
       ],
       "explanation": "有数据损失的修复应视为特殊恢复手段，需要明确评估；完整性错误不能当作普通性能告警。",
       "optionExplanations": {
-        "A": "会扩大风险。",
+        "A": "可能先造成不必要的数据损失。",
         "B": "恢复通常比有数据损失的修复更可控。",
-        "C": "可能丢失数据和业务一致性。",
-        "D": "统计信息更新不修复物理一致性错误。"
+        "C": "索引维护不能作为所有完整性损坏的统一修复。",
+        "D": "优化器操作不修复物理/逻辑完整性错误。"
       },
       "references": [
         {
@@ -2958,19 +2966,19 @@
       "options": [
         {
           "id": "A",
-          "text": "只建立一个本地手工 SQL 文件"
+          "text": "在每个 SQL Database 内创建 SQL Server Agent 作业"
         },
         {
           "id": "B",
-          "text": "Elastic Jobs 及明确目标组"
+          "text": "Elastic Jobs 与服务器/池动态目标组"
         },
         {
           "id": "C",
-          "text": "在每个 SQL Database 启动 SQL Server Agent"
+          "text": "只在现有每个库安装一个 DDL 触发器"
         },
         {
           "id": "D",
-          "text": "只使用资源标签而不配置任务执行器"
+          "text": "只启用每个数据库的自动调优策略"
         }
       ],
       "correct": [
@@ -2978,10 +2986,10 @@
       ],
       "explanation": "平台选择决定自动化机制；还需配置执行身份、目标和监视。",
       "optionExplanations": {
-        "A": "不提供统一调度和运行记录。",
+        "A": "SQL Database 不提供该实例服务。",
         "B": "支持多 SQL Database 的任务调度与目标定义。",
-        "C": "该平台不提供 Agent 服务。",
-        "D": "标签不负责执行任务。"
+        "C": "触发器不是跨库定时调度机制，也不自动覆盖新增库。",
+        "D": "自动调优不执行题设自定义维护脚本及目标组规则。"
       },
       "references": [
         {
@@ -2993,39 +3001,39 @@
     {
       "id": "Q76",
       "domainId": "automation",
-      "stem": "沿用案例 D。动态目标组包含整台逻辑服务器，但测试库必须排除。应如何处理？",
+      "stem": "沿用案例 D。目标组 ProdGroup 已包含整个逻辑服务器 s1，需排除其中 TestDb。使用 jobs.sp_add_target_group_member 时，哪项成员配置正确？",
       "options": [
         {
           "id": "A",
-          "text": "只在文档中说明不执行"
+          "text": "`@target_type=N'SqlDatabase', @membership_type=N'Include', @server_name=N's1.database.windows.net', @database_name=N'TestDb'`"
         },
         {
           "id": "B",
-          "text": "显式配置排除目标并验证枚举结果"
+          "text": "`@target_type=N'SqlDatabase', @membership_type=N'Exclude', @server_name=N's1.database.windows.net', @database_name=N'TestDb'`"
         },
         {
           "id": "C",
-          "text": "等脚本在测试库失败后再处理"
+          "text": "从 ProdGroup 删除 s1 的服务器目标成员"
         },
         {
           "id": "D",
-          "text": "假定名字带 test 的库自动排除"
+          "text": "把 s1/TestDb 添加到另一个名为 Excluded 的目标组"
         }
       ],
       "correct": [
         "B"
       ],
-      "explanation": "自动枚举需要配套排除规则和权限验证，执行前检查预期目标范围。",
+      "explanation": "题设要求保留服务器动态目标，只排除一个库：在原组增加 SqlDatabase/Exclude 成员。配置后检查 target_group_members，确认服务器包含项与单库排除项都存在。",
       "optionExplanations": {
-        "A": "不会约束实际执行目标。",
-        "B": "动态纳入并不等于所有库都应该处理。",
-        "C": "可能已经产生副作用。",
-        "D": "没有该隐含业务规则。"
+        "A": "Include 会包含该库，方向与要求相反。",
+        "B": "以单库排除成员覆盖服务器的动态包含范围。",
+        "C": "会移除整台服务器的动态覆盖，其他库也不再满足要求。",
+        "D": "目标组名称不产生排除语义，仍需在原组设置 Exclude 成员。"
       },
       "references": [
         {
-          "title": "Elastic Jobs",
-          "url": "https://learn.microsoft.com/en-us/azure/azure-sql/database/elastic-jobs-overview"
+          "title": "Elastic Jobs T-SQL 目标组配置",
+          "url": "https://learn.microsoft.com/en-us/azure/azure-sql/database/elastic-jobs-tsql-create-manage"
         }
       ]
     },
@@ -3036,19 +3044,19 @@
       "options": [
         {
           "id": "A",
-          "text": "重试前自动删除所有目标表"
+          "text": "每次重试都无条件重跑 INSERT，无需检查已处理范围"
         },
         {
           "id": "B",
-          "text": "脚本设计可安全重复运行，必要时记录处理批次"
+          "text": "让脚本可安全重试，必要时记录处理批次"
         },
         {
           "id": "C",
-          "text": "检查作业及各目标执行状态，记录具体失败原因"
+          "text": "检查每个目标及步骤执行状态，并核验实际结果"
         },
         {
           "id": "D",
-          "text": "把任何错误都吞掉并返回成功"
+          "text": "只保留作业总体开始时间，不保留目标执行明细"
         }
       ],
       "correct": [
@@ -3057,10 +3065,10 @@
       ],
       "explanation": "可靠自动化需要幂等与目标级运行记录，重试次数不能代替正确的失败处理。",
       "optionExplanations": {
-        "A": "破坏业务数据。",
-        "B": "降低重试造成重复副作用的风险。",
-        "C": "部分目标失败不能被总体表象掩盖。",
-        "D": "会使运维无法识别任务缺失。"
+        "A": "上次可能已提交，重试可能重复副作用。",
+        "B": "支持故障后重复执行而不重复业务效果。",
+        "C": "总体状态不能代替目标级结果与诊断。",
+        "D": "不足以定位部分失败及未达预期的目标。"
       },
       "references": [
         {
@@ -3076,19 +3084,19 @@
       "options": [
         {
           "id": "A",
-          "text": "将所有用户加入 sysadmin"
+          "text": "仅查询步骤中的 SQL 文本并忽略 Agent 服务"
         },
         {
           "id": "B",
-          "text": "只重建业务索引"
+          "text": "只修改作业重试次数，保持 Agent 服务停止"
         },
         {
           "id": "C",
-          "text": "核实 Agent 服务、作业/计划启用状态及历史记录"
+          "text": "核实 Agent 服务、作业与计划启用状态"
         },
         {
           "id": "D",
-          "text": "只修改作业描述"
+          "text": "先将作业复制成新名字并保留同一停止服务"
         }
       ],
       "correct": [
@@ -3096,10 +3104,10 @@
       ],
       "explanation": "未触发与触发后失败不同，先确认调度执行链，再排查步骤。",
       "optionExplanations": {
-        "A": "扩大权限且不能启动调度。",
-        "B": "不恢复调度器运行。",
+        "A": "服务停止时作业不能按该服务的计划触发。",
+        "B": "重试设置不启动已停止的调度服务。",
         "C": "调度器必须可用，计划也必须有效。",
-        "D": "不改变运行条件。"
+        "D": "作业名称不改变调度器可用性。"
       },
       "references": [
         {
@@ -3154,19 +3162,19 @@
       "options": [
         {
           "id": "A",
-          "text": "仅查看编辑脚本的字体"
+          "text": "仅给管理员会话增加 VIEW SERVER STATE 后重试作业"
         },
         {
           "id": "B",
-          "text": "立即给所有登录授予 sysadmin"
+          "text": "只为 T-SQL 步骤新建 CmdExec 代理凭据"
         },
         {
           "id": "C",
-          "text": "只增加作业执行时长"
+          "text": "仅把作业计划改为运行一次并保留原身份"
         },
         {
           "id": "D",
-          "text": "作业所有者和步骤执行上下文的有效权限"
+          "text": "作业所有者、T-SQL 步骤上下文与有效权限"
         }
       ],
       "correct": [
@@ -3174,9 +3182,9 @@
       ],
       "explanation": "自动任务按其实际身份运行；先建立最小权限，再验证依赖访问。",
       "optionExplanations": {
-        "A": "不影响执行权限。",
-        "B": "权限扩大且掩盖具体缺口。",
-        "C": "无法修复授权失败。",
+        "A": "管理员会话权限不代表定时步骤的执行身份权限。",
+        "B": "CmdExec 代理不是修复 T-SQL 步骤数据库授权的方式。",
+        "C": "修改运行频率不修复权限缺口。",
         "D": "手工会话身份可能与作业不同。"
       },
       "references": [
@@ -3189,113 +3197,113 @@
     {
       "id": "Q81",
       "domainId": "automation",
-      "stem": "Bicep 模板同时创建逻辑服务器与数据库，数据库部署依赖服务器。应如何表达并验证？",
+      "stem": "Bicep 已在顶层声明逻辑服务器资源符号 sqlServer。现于顶层声明 Microsoft.Sql/servers/databases 子资源，name 只写 appdb。哪项属性能同时表达父子关系并建立隐式部署依赖？",
       "options": [
         {
           "id": "A",
-          "text": "忽略部署错误，只确认模板能保存"
+          "text": "`dependsOn: [sqlServer]`，不设置 parent"
         },
         {
           "id": "B",
-          "text": "仅按文件中行号推断部署顺序"
+          "text": "`parent: sqlServer.name`"
         },
         {
           "id": "C",
-          "text": "在资源名中加入 sleep 保证等待"
+          "text": "`scope: sqlServer`，不设置 parent"
         },
         {
           "id": "D",
-          "text": "使用资源符号引用建立依赖，审查部署预览与结果"
+          "text": "`parent: sqlServer`"
         }
       ],
       "correct": [
         "D"
       ],
-      "explanation": "资源依赖与参数应在模板中表达，并通过部署操作记录核查失败位置。",
+      "explanation": "区分 parent 与 dependsOn：顶层子资源通过 parent 引用父资源时，name 只写子名称；父子关系也形成隐式依赖。",
       "optionExplanations": {
-        "A": "可保存不表示部署成功。",
-        "B": "文本顺序不是完整依赖模型。",
-        "C": "资源名不创建依赖。",
-        "D": "声明式依赖支持正确的资源部署顺序。"
+        "A": "只建立执行依赖；name 为 appdb 时没有表达完整父子资源名称。",
+        "B": "parent 需要父资源符号，而不是名称字符串。",
+        "C": "scope 用于部署作用域，不替代该子资源的 parent。",
+        "D": "parent 引用资源符号，同时确定父资源和隐式依赖。"
       },
       "references": [
         {
-          "title": "Bicep 声明式部署",
-          "url": "https://learn.microsoft.com/en-us/azure/azure-resource-manager/bicep/overview"
+          "title": "Bicep 子资源名称与 parent",
+          "url": "https://learn.microsoft.com/en-us/azure/azure-resource-manager/bicep/child-resource-name-type"
         }
       ]
     },
     {
       "id": "Q82",
       "domainId": "automation",
-      "stem": "Azure 资源模板部署失败，但部分资源已经创建。下一步应怎么做？",
+      "stem": "Azure CLI 已登录正确订阅，逻辑服务器 sqlstudy 已存在于 rg-study，appdb 尚不存在。执行 `az sql db create -g rg-study -s sqlstudy -n appdb --service-objective S0` 的预期结果是什么？",
       "options": [
         {
           "id": "A",
-          "text": "检查失败的部署操作与现有资源状态，修正后评估重试"
+          "text": "在该逻辑服务器上创建 Standard S0 数据库 appdb"
         },
         {
           "id": "B",
-          "text": "只修改提交说明就认定完成"
+          "text": "在 rg-study 中创建名为 appdb 的逻辑服务器"
         },
         {
           "id": "C",
-          "text": "直接删除同订阅所有 SQL 资源"
+          "text": "将现有 sqlstudy 逻辑服务器扩容为 S0"
         },
         {
           "id": "D",
-          "text": "假定所有资源自动消失"
+          "text": "从 sqlstudy 上的其他数据库复制数据到 appdb"
         }
       ],
       "correct": [
         "A"
       ],
-      "explanation": "声明式部署仍需处理部分成功和错误状态；重试前确认影响范围。",
+      "explanation": "先识别资源层级：az sql db create 操作数据库；-s 指向既有逻辑服务器，--service-objective S0 指定数据库服务目标。",
       "optionExplanations": {
-        "A": "失败不保证所有已创建资源自动回滚。",
-        "B": "不改变实际资源状态。",
-        "C": "越过任务范围且可能破坏业务。",
-        "D": "可能误判现状并造成重复操作。"
+        "A": "db create 创建数据库，S0 是 DTU 模型中的服务目标。",
+        "B": "创建逻辑服务器使用 server create，不是 db create。",
+        "C": "S0 是数据库服务目标，不是逻辑服务器计算规格。",
+        "D": "该命令未指定复制源，数据库复制使用 db copy。"
       },
       "references": [
         {
-          "title": "Bicep 声明式部署",
-          "url": "https://learn.microsoft.com/en-us/azure/azure-resource-manager/bicep/overview"
+          "title": "Azure CLI az sql db create",
+          "url": "https://learn.microsoft.com/en-us/cli/azure/sql/db?view=azure-cli-latest#az-sql-db-create"
         }
       ]
     },
     {
       "id": "Q83",
       "domainId": "automation",
-      "stem": "新的 SQL Database 维护作业需要连接目标并执行特定过程，怎样管理身份最合适？（选择两项）",
+      "stem": "Elastic Jobs 使用数据库作用域凭据，目标组包含整台逻辑服务器，需要运行时发现新增数据库，并在各目标库执行指定过程。按最小权限应配置哪两项？（选择两项）",
       "options": [
         {
           "id": "A",
-          "text": "按支持方式配置专用身份并仅授予所需目标权限"
+          "text": "为各目标库的作业执行用户授予所需过程的 EXECUTE"
         },
         {
           "id": "B",
-          "text": "授予所有订阅资源 Owner 代替 SQL 权限"
+          "text": "将用于发现目标的用户统一加入所有目标库的 db_owner"
         },
         {
           "id": "C",
-          "text": "验证作业身份能够枚举目标并执行所需 SQL"
+          "text": "单独配置可在 master 中枚举数据库的刷新凭据"
         },
         {
           "id": "D",
-          "text": "关闭所有认证以保证连通"
+          "text": "只在作业库创建凭据，不在目标库创建对应用户"
         }
       ],
       "correct": [
         "A",
         "C"
       ],
-      "explanation": "作业代理配置、目标身份和 SQL 权限需一起验证；避免用个人高权限凭据。",
+      "explanation": "题设限定服务器动态目标和数据库作用域凭据：区分 master 中的发现权限与各目标库的执行权限。若直接指定单库，不应一律追加动态枚举要求。",
       "optionExplanations": {
-        "A": "降低自动化凭据和授权范围。",
-        "B": "控制面高权限也不等于具体数据权限。",
-        "C": "连接、目标发现和 SQL 授权均应按实际身份验证。",
-        "D": "破坏访问控制。"
+        "A": "执行用户负责目标库内的任务权限。",
+        "B": "枚举与执行职责不同，db_owner 超出执行特定过程的需求。",
+        "C": "逻辑服务器目标需动态展开，刷新凭据负责发现数据库。",
+        "D": "凭据保存认证信息，目标库仍需要可认证且有适当权限的用户。"
       },
       "references": [
         {
@@ -3307,39 +3315,39 @@
     {
       "id": "Q84",
       "domainId": "automation",
-      "stem": "某维护作业整体显示完成，但个别目标库没有预期效果。应如何判定？",
+      "stem": "Azure PowerShell 已连接正确订阅，ep-study 与 appdb 位于同一逻辑服务器 sqlstudy，且满足入池条件。执行 `Set-AzSqlDatabase -ResourceGroupName rg-study -ServerName sqlstudy -DatabaseName appdb -ElasticPoolName ep-study` 会做什么？",
       "options": [
         {
           "id": "A",
-          "text": "检查各目标和步骤的执行记录，并核验实际结果"
+          "text": "将既有 appdb 移入 ep-study 弹性池"
         },
         {
           "id": "B",
-          "text": "只检查调度时间"
+          "text": "新建 ep-study 并复制 appdb 的数据进去"
         },
         {
           "id": "C",
-          "text": "只看作业已存在"
+          "text": "把 appdb 移到名为 ep-study 的其他逻辑服务器"
         },
         {
           "id": "D",
-          "text": "认为没有邮件即保证全部成功"
+          "text": "把 appdb 保持为独立库并命名服务目标 ep-study"
         }
       ],
       "correct": [
         "A"
       ],
-      "explanation": "自动化验收应覆盖目标级状态和预期变化，特别注意部分失败与无操作成功。",
+      "explanation": "辨认 cmdlet 和参数范围：Set 修改既有库，-ElasticPoolName 指定池。入池前需核对同服务器、容量与服务配置兼容条件。",
       "optionExplanations": {
-        "A": "汇总状态不足以证明业务结果完整。",
-        "B": "触发不等于任务效果。",
-        "C": "存在不等于执行成功。",
-        "D": "通知配置也可能出错。"
+        "A": "Set-AzSqlDatabase 可通过 ElasticPoolName 移动既有数据库入池。",
+        "B": "该命令修改既有库，题设弹性池也已存在。",
+        "C": "ElasticPoolName 指同一服务器内的池，不是服务器名称。",
+        "D": "该参数明确选择弹性池，不是独立库服务目标。"
       },
       "references": [
         {
-          "title": "Elastic Jobs",
-          "url": "https://learn.microsoft.com/en-us/azure/azure-sql/database/elastic-jobs-overview"
+          "title": "Set-AzSqlDatabase",
+          "url": "https://learn.microsoft.com/en-us/powershell/module/az.sql/set-azsqldatabase"
         }
       ]
     },
@@ -3350,19 +3358,19 @@
       "options": [
         {
           "id": "A",
-          "text": "任意故障下都严格零数据损失"
+          "text": "故障转移组侦听器稳定，因此跨区域复制必为同步提交"
         },
         {
           "id": "B",
-          "text": "异步复制可能存在尚未复制的事务，强制故障转移可能丢数据"
+          "text": "异步复制有延迟，强制切换可能丢失未复制事务"
         },
         {
           "id": "C",
-          "text": "副本是每天更新一次的离线 CSV"
+          "text": "只要辅助库可读，强制切换就不会丢失任何事务"
         },
         {
           "id": "D",
-          "text": "异地复制替代所有历史备份"
+          "text": "区域冗余已启用，因此不再需要观察异地复制延迟"
         }
       ],
       "correct": [
@@ -3370,10 +3378,10 @@
       ],
       "explanation": "跨区域异步复制提高恢复能力，但需要明确切换策略及可接受损失。",
       "optionExplanations": {
-        "A": "异步复制不能做此保证。",
+        "A": "侦听器解决连接重定向，不把异步复制变成同步提交。",
         "B": "必须把复制延迟纳入恢复目标和故障决策。",
-        "C": "不符合活动复制机制。",
-        "D": "逻辑误操作仍可能传播到副本。"
+        "C": "可读不证明所有主库提交均已复制。",
+        "D": "可用区保护与跨区域复制状态不同。"
       },
       "references": [
         {
@@ -3389,19 +3397,19 @@
       "options": [
         {
           "id": "A",
-          "text": "只验证副本名称相同"
+          "text": "只检查辅助库可查询，不核对复制状态"
         },
         {
           "id": "B",
-          "text": "直接强制切换且忽略同步状态"
+          "text": "无条件使用允许数据损失的强制切换"
         },
         {
           "id": "C",
-          "text": "复制健康并追平，满足计划切换条件，协调应用写入"
+          "text": "检查复制健康、同步条件并协调计划切换"
         },
         {
           "id": "D",
-          "text": "先删除原主库备份"
+          "text": "只把应用连接串改为辅助库服务器名称"
         }
       ],
       "correct": [
@@ -3409,10 +3417,10 @@
       ],
       "explanation": "计划演练要验证切换前状态、应用重试和切换后数据一致性。",
       "optionExplanations": {
-        "A": "名称不证明同步和健康。",
-        "B": "可能发生数据损失。",
+        "A": "可读不等于复制已追平。",
+        "B": "没有利用计划切换时可等待同步的条件。",
         "C": "计划切换与紧急强制切换条件不同。",
-        "D": "无助于安全切换并削弱恢复能力。"
+        "D": "改连不等于将复制关系中的辅助库安全提升为主库。"
       },
       "references": [
         {
@@ -3428,19 +3436,19 @@
       "options": [
         {
           "id": "A",
-          "text": "只检查切换按钮是否变灰"
+          "text": "仅重试原主服务器的固定连接名"
         },
         {
           "id": "B",
-          "text": "认为切换后无需任何连接重试"
+          "text": "只确认侦听器 DNS 已变更，不检查目标网络与身份"
         },
         {
           "id": "C",
-          "text": "只删除应用监控告警"
+          "text": "只重启应用一次，并关闭后续连接重试"
         },
         {
           "id": "D",
-          "text": "侦听器连接串、DNS、网络访问、身份及连接重试"
+          "text": "侦听器连接串、DNS、目标网络/身份与重试"
         }
       ],
       "correct": [
@@ -3448,9 +3456,9 @@
       ],
       "explanation": "HA/DR 验收必须包含应用连接与业务请求，不能止于数据库角色变更。",
       "optionExplanations": {
-        "A": "不证明应用连接路径可用。",
-        "B": "短暂连接中断需要应用正确处理。",
-        "C": "不会恢复业务。",
+        "A": "可能继续连接旧区域，绕过故障转移组侦听器。",
+        "B": "DNS 正确不能证明新主库的访问路径和授权可用。",
+        "C": "切换仍可能有瞬态失败，需正确的重连处理。",
         "D": "数据库角色切换不等于应用端已能重连。"
       },
       "references": [
@@ -3463,39 +3471,39 @@
     {
       "id": "Q88",
       "domainId": "recovery",
-      "stem": "SQL Server 使用完整恢复模式：周日完整备份，周三差异备份，之后连续日志备份。还原到周三 15:00 的一般顺序是什么？",
+      "stem": "SQL Server 使用完整恢复模式。现有周日 00:00 完整备份、周三 08:00 差异备份，以及其后连续且覆盖周三 15:00 的日志备份；差异基础匹配。要恢复到周三 15:00 并上线，应按什么顺序？",
       "options": [
         {
           "id": "A",
-          "text": "先还原对应完整备份，再还原适用差异备份，按顺序还原日志至目标点，最后恢复上线"
+          "text": "完整 → 差异 → 连续日志至目标点 → RECOVERY"
         },
         {
           "id": "B",
-          "text": "先任意日志再完整备份"
+          "text": "完整 → 连续日志至目标点 → 差异 → RECOVERY"
         },
         {
           "id": "C",
-          "text": "先 WITH RECOVERY 上线再继续普通日志还原"
+          "text": "完整 WITH RECOVERY → 差异 → 连续日志至目标点"
         },
         {
           "id": "D",
-          "text": "只恢复最后一份日志即可"
+          "text": "差异 WITH NORECOVERY → 连续日志至目标点 → RECOVERY"
         }
       ],
       "correct": [
         "A"
       ],
-      "explanation": "中间步骤通常保持 NORECOVERY，最终才执行恢复；具体 STOPAT 和尾日志安排需按目标确定。",
+      "explanation": "先确认备份时间与差异基础，再恢复完整、差异和后续连续日志。中间保持 NORECOVERY，在覆盖目标点的日志上使用 STOPAT，最后 RECOVERY；晚于目标点的数据备份不能用来倒退恢复。",
       "optionExplanations": {
-        "A": "差异依赖正确基础，日志链必须连续。",
-        "B": "顺序与恢复链要求不符。",
-        "C": "恢复上线会结束当前还原序列。",
-        "D": "缺少数据基础和前续日志。"
+        "A": "数据备份早于目标，先建立基础，再按日志链重放到目标点并上线。",
+        "B": "不能在日志已重放到目标后再倒回应用较早的差异备份。",
+        "C": "在中间步骤 RECOVERY 会结束当前还原序列。",
+        "D": "差异备份不能脱离对应完整备份作为还原起点。"
       },
       "references": [
         {
-          "title": "SQL Server 完整恢复过程",
-          "url": "https://learn.microsoft.com/en-us/sql/relational-databases/backup-restore/complete-database-restores-full-recovery-model"
+          "title": "SQL Server 时间点还原",
+          "url": "https://learn.microsoft.com/en-us/sql/relational-databases/backup-restore/restore-a-sql-server-database-to-a-point-in-time-full-recovery-model"
         }
       ]
     },
@@ -3506,19 +3514,19 @@
       "options": [
         {
           "id": "A",
-          "text": "继续简单恢复模式并只保留日志文件名"
+          "text": "保持 SIMPLE，仅每分钟执行一次日志备份"
         },
         {
           "id": "B",
-          "text": "只把 .ldf 复制一份就保证时间点恢复"
+          "text": "仅改为 FULL，从此无需任何新的数据备份"
         },
         {
           "id": "C",
-          "text": "评估改用完整恢复模式，建立数据备份基础并安排持续日志备份"
+          "text": "切换 FULL，建立数据备份基础并持续备份日志"
         },
         {
           "id": "D",
-          "text": "只增加差异备份文件数量即可精确到任意时刻"
+          "text": "保持 SIMPLE，增加差异备份并按任意秒数还原"
         }
       ],
       "correct": [
@@ -3526,10 +3534,10 @@
       ],
       "explanation": "恢复模式、基础备份和日志备份是共同条件，目标只能覆盖已建立的有效恢复链。",
       "optionExplanations": {
-        "A": "简单恢复不支持所需日志备份恢复链。",
-        "B": "复制文件不能替代有效备份策略。",
+        "A": "SIMPLE 不支持所需日志备份链。",
+        "B": "切换后还需建立可用于日志链的备份基础。",
         "C": "仅改模式不能凭空补出过去的日志链。",
-        "D": "差异备份不是任意时刻的日志链。"
+        "D": "差异备份不能提供任意时刻的日志重放。"
       },
       "references": [
         {
@@ -3541,39 +3549,39 @@
     {
       "id": "Q90",
       "domainId": "recovery",
-      "stem": "SQL Server 误操作发生于 10:10，需要恢复到 10:09，日志链完整且覆盖目标。哪项设置最相关？",
+      "stem": "SQL Server 已用 NORECOVERY 还原完整与差异备份。最后一份日志 L1015.bak 覆盖 2026-11-16 10:00–10:15，误操作于 10:10 提交。要求停在 10:09 并立即上线，其他链路条件满足。应选哪条语句？",
       "options": [
         {
           "id": "A",
-          "text": "重建全部索引"
+          "text": "`RESTORE LOG Sales FROM DISK=N'L1015.bak' WITH RECOVERY;`"
         },
         {
           "id": "B",
-          "text": "在 SELECT 中加 TOP 10"
+          "text": "`RESTORE LOG Sales FROM DISK=N'L1015.bak' WITH STOPAT='2026-11-16T10:09:00', NORECOVERY;`"
         },
         {
           "id": "C",
-          "text": "还原适当日志时使用 STOPAT 并验证目标时刻"
+          "text": "`RESTORE LOG Sales FROM DISK=N'L1015.bak' WITH STOPAT='2026-11-16T10:09:00', RECOVERY;`"
         },
         {
           "id": "D",
-          "text": "只修改服务器时区显示"
+          "text": "`RESTORE LOG Sales FROM DISK=N'L1015.bak' WITH STOPAT='2026-11-16T10:15:00', RECOVERY;`"
         }
       ],
       "correct": [
         "C"
       ],
-      "explanation": "目标时间必须在可恢复链内，还需考虑时区、尾日志和实际数据验证。",
+      "explanation": "同时满足恢复点和上线状态：STOPAT 控制日志应用终点，RECOVERY 完成恢复。需要保留后续还原步骤时才保持 NORECOVERY。",
       "optionExplanations": {
-        "A": "不撤销已提交误操作。",
-        "B": "不控制恢复时间。",
-        "C": "可将恢复停止在指定的可达时间点。",
-        "D": "不会指定日志重放终点。"
+        "A": "未指定 STOPAT，会重放到日志末尾，包含误操作。",
+        "B": "停在目标点但保持还原状态，尚未满足立即上线。",
+        "C": "STOPAT 限定目标点，RECOVERY 完成序列并上线。",
+        "D": "10:15 晚于误操作提交时间。"
       },
       "references": [
         {
-          "title": "SQL Server 完整恢复过程",
-          "url": "https://learn.microsoft.com/en-us/sql/relational-databases/backup-restore/complete-database-restores-full-recovery-model"
+          "title": "SQL Server 时间点还原",
+          "url": "https://learn.microsoft.com/en-us/sql/relational-databases/backup-restore/restore-a-sql-server-database-to-a-point-in-time-full-recovery-model"
         }
       ]
     },
@@ -3584,19 +3592,19 @@
       "options": [
         {
           "id": "A",
-          "text": "等价于七年备份保留"
+          "text": "等价，因为可用区已经位于不同 Azure 区域"
         },
         {
           "id": "B",
-          "text": "等价，因此永远无需异地策略"
+          "text": "等价，只需开启 zone redundancy 就自动创建异地主库"
         },
         {
           "id": "C",
-          "text": "不等价，需要单独设计区域级故障恢复"
+          "text": "不等价，应另行设计跨区域恢复策略"
         },
         {
           "id": "D",
-          "text": "等价于应用永不发生连接中断"
+          "text": "不等价，但仅保留同区域备份即可保证区域灾难恢复"
         }
       ],
       "correct": [
@@ -3604,10 +3612,10 @@
       ],
       "explanation": "分别设计可用区、区域和逻辑误操作三个层面的恢复机制。",
       "optionExplanations": {
-        "A": "HA 与长期历史恢复不同。",
-        "B": "区域级灾难仍需考虑。",
+        "A": "可用区是同一区域内的故障边界。",
+        "B": "区域内冗余不自动提供跨区域主库。",
         "C": "可用区与区域是不同故障边界。",
-        "D": "应用仍需重试与恢复设计。"
+        "D": "同区域资源可能共同受区域故障影响，仍需独立设计。"
       },
       "references": [
         {
@@ -3623,19 +3631,19 @@
       "options": [
         {
           "id": "A",
-          "text": "在其他实例恢复时可能因缺少解密材料而失败"
+          "text": "其他实例可能因缺少解密材料而无法还原"
         },
         {
           "id": "B",
-          "text": "只是恢复速度慢一点"
+          "text": "仅保留 .bak，恢复时 SQL Server 会自动重建原私钥"
         },
         {
           "id": "C",
-          "text": "备份必然自动解密且不需要密钥"
+          "text": "只导出证书公钥，不保留可恢复的私钥"
         },
         {
           "id": "D",
-          "text": "只影响索引统计信息"
+          "text": "只在新实例重新创建一个同名证书即可恢复"
         }
       ],
       "correct": [
@@ -3644,9 +3652,9 @@
       "explanation": "恢复方案应包含密钥和证书的可用性与受控保管，不能只保存数据备份文件。",
       "optionExplanations": {
         "A": "备份可读性依赖相应证书/密钥。",
-        "B": "可能根本无法恢复。",
-        "C": "不能作此假设。",
-        "D": "加密材料影响整个备份访问。"
+        "B": "不能凭备份文件重建缺失解密材料。",
+        "C": "私钥缺失仍可能无法解密备份。",
+        "D": "同名不等于相同密钥材料。"
       },
       "references": [
         {
@@ -3658,34 +3666,34 @@
     {
       "id": "Q93",
       "domainId": "recovery",
-      "stem": "SQL Server Always On 可用性组采用同步提交，副本已同步，其他自动故障转移先决条件也满足。哪种表述正确？",
+      "stem": "SQL Server 2022 on Windows 的 AG 中，主/辅副本均配置 SYNCHRONOUS_COMMIT 和 AUTOMATIC，辅助库为 SYNCHRONIZED，WSFC 仲裁正常。主 SQL Server 服务发生满足故障转移策略的故障，辅助仍健康。预期是什么？",
       "options": [
         {
           "id": "A",
-          "text": "可评估无数据损失的自动故障转移"
+          "text": "可自动切换到同步且健康的辅助副本"
         },
         {
           "id": "B",
-          "text": "AG 自动同步所有实例级登录和作业"
+          "text": "必须先还原最后一份日志，才能把同步副本提升为主"
         },
         {
           "id": "C",
-          "text": "只设置同步提交就能忽略所有其他条件"
+          "text": "同步提交已满足，因此 WSFC 仲裁在切换时不再重要"
         },
         {
           "id": "D",
-          "text": "所有副本都可同时写入同一数据库"
+          "text": "切换后两个副本同时成为同一数据库的可写主库"
         }
       ],
       "correct": [
         "A"
       ],
-      "explanation": "同步状态与故障转移条件必须一起核对，还需处理登录、任务和侦听器等依赖。",
+      "explanation": "自动切换要同时满足同步提交、自动模式、SYNCHRONIZED、群集仲裁及健康/故障策略条件。题设已明确这些条件，区别于只开启同步提交或异步辅助的场景。",
       "optionExplanations": {
         "A": "仍依赖健康检测、模式和群集等先决条件。",
-        "B": "这些依赖通常需另外安排。",
-        "C": "自动故障转移还有额外要求。",
-        "D": "常规可用性组并非任意多主写入。"
+        "B": "已同步的 AG 副本不按日志传送方式手工补日志。",
+        "C": "自动切换仍依赖群集仲裁与健康条件。",
+        "D": "正常 AG 故障转移不是同一库的双主写入。"
       },
       "references": [
         {
@@ -3701,19 +3709,19 @@
       "options": [
         {
           "id": "A",
-          "text": "两者都必然为每个节点保存独立数据库副本"
+          "text": "传统 FCI 的每个节点都独立保存并重做一套数据库副本"
         },
         {
           "id": "B",
-          "text": "FCI 自动提供跨区域历史备份"
+          "text": "传统 FCI 自动把共享存储复制到另一区域，无需其他配置"
         },
         {
           "id": "C",
-          "text": "AG 侧重数据库副本，传统 FCI 侧重共享存储上的实例故障转移"
+          "text": "AG 保护数据库副本；传统 FCI 保护共享存储上的实例"
         },
         {
           "id": "D",
-          "text": "AG 会自动包含所有系统数据库和实例对象"
+          "text": "AG 保护整个实例，自动复制所有实例级登录与作业"
         }
       ],
       "correct": [
@@ -3721,10 +3729,10 @@
       ],
       "explanation": "方案要按实例/数据库边界、存储、连接和灾备目标选择，Azure VM 还需检查支持的存储与网络架构。",
       "optionExplanations": {
-        "A": "传统 FCI 使用共享存储方案。",
-        "B": "集群故障转移不等于备份策略。",
+        "A": "这是把 AG 的副本模型套到传统 FCI。",
+        "B": "实例故障转移不等于自动跨区域存储复制。",
         "C": "保护层级和存储架构不同。",
-        "D": "不能这样假设。"
+        "D": "常规 AG 主要保护选定用户数据库，实例依赖需另行处理。"
       },
       "references": [
         {
@@ -3740,19 +3748,19 @@
       "options": [
         {
           "id": "A",
-          "text": "每次查询时从主库即时获取最新行"
+          "text": "主库同步提交事务，辅助节点在同一提交路径确认"
         },
         {
           "id": "B",
-          "text": "仅把主库数据文件改名"
+          "text": "主库只做差异备份，辅助库持续附加 MDF 文件"
         },
         {
           "id": "C",
-          "text": "主库日志备份，复制备份文件，辅助库还原日志"
+          "text": "备份主库日志 → 复制文件 → 辅助库还原日志"
         },
         {
           "id": "D",
-          "text": "对两个库同时任意写入并自动合并"
+          "text": "主/辅两端都写入同一数据库，再按主键自动合并"
         }
       ],
       "correct": [
@@ -3760,10 +3768,10 @@
       ],
       "explanation": "应监视备份、复制和还原各阶段延迟，并明确手工切换及数据损失窗口。",
       "optionExplanations": {
-        "A": "不是查询代理机制。",
-        "B": "不传送事务日志。",
+        "A": "这是同步副本思路，不是日志备份/复制/还原链。",
+        "B": "不是日志传送的事务日志备份还原机制。",
         "C": "这些步骤共同维持辅助库数据。",
-        "D": "日志传送不是多主合并复制。"
+        "D": "日志传送不是多主冲突合并。"
       },
       "references": [
         {
@@ -3779,19 +3787,19 @@
       "options": [
         {
           "id": "A",
-          "text": "只查看应用连接池"
+          "text": "只重启主库日志备份作业，辅助端不作检查"
         },
         {
           "id": "B",
-          "text": "辅助库还原作业、错误和配置的还原延迟"
+          "text": "辅助库还原作业、错误及配置的还原延迟"
         },
         {
           "id": "C",
-          "text": "只增加主库日志备份频率"
+          "text": "先只缩短主库日志备份周期"
         },
         {
           "id": "D",
-          "text": "立刻把所有备份文件删除"
+          "text": "删除尚未还原的旧日志文件，让还原作业跳到最新文件"
         }
       ],
       "correct": [
@@ -3799,10 +3807,10 @@
       ],
       "explanation": "按备份、复制、还原分段诊断，而不是只看辅助库总体落后。",
       "optionExplanations": {
-        "A": "不直接定位还原作业。",
+        "A": "复制正常而还原落后，应先检查辅助端还原阶段。",
         "B": "区分有意延迟与还原失败。",
-        "C": "不能直接解决辅助端还原失败。",
-        "D": "破坏恢复链。"
+        "C": "不能直接修复辅助库还原作业失败或有意延迟。",
+        "D": "可能破坏连续还原链。"
       },
       "references": [
         {
@@ -3814,38 +3822,42 @@
     {
       "id": "Q97",
       "domainId": "recovery",
-      "stem": "SQL Server 要把原生数据库备份直接写入 Azure Blob Storage。应评估哪种功能？",
+      "stem": "SQL Server 2022 的日常完整/差异备份链正在使用。现需向已配置好认证的 Azure Blob URL 额外做一次完整备份供测试还原，不能改变现有差异基础。应为 `BACKUP DATABASE Sales TO URL=N'https://examstore.blob.core.windows.net/backup/Sales-test.bak'` 添加哪个选项？",
       "options": [
         {
           "id": "A",
-          "text": "只创建 Blob 容器即可自动开始备份"
+          "text": "`WITH DIFFERENTIAL`"
         },
         {
           "id": "B",
-          "text": "把 SELECT 结果保存为 CSV 就等价原生备份"
+          "text": "`WITH COMPRESSION`，不加 COPY_ONLY"
         },
         {
           "id": "C",
-          "text": "BACKUP TO URL 并配置受支持的认证和容器访问"
+          "text": "`WITH COPY_ONLY`"
         },
         {
           "id": "D",
-          "text": "给数据库加标签即自动上传 .bak"
+          "text": "`WITH CHECKSUM`，不加 COPY_ONLY"
         }
       ],
       "correct": [
         "C"
       ],
-      "explanation": "备份到云存储仍需检查授权、网络、加密、保留和实际还原。",
+      "explanation": "题眼是“额外完整备份且不改变差异基础”：选 COPY_ONLY。URL 是目标介质；认证、压缩和校验和与是否改变差异基础是不同维度。",
       "optionExplanations": {
-        "A": "还需备份操作、身份和调度。",
-        "B": "CSV 不包含完整数据库恢复所需内容。",
-        "C": "原生备份可写到受支持的 URL 目标。",
-        "D": "标签不执行备份。"
+        "A": "生成差异备份，不是题设要求的额外完整备份。",
+        "B": "压缩不阻止普通完整备份改变差异基础。",
+        "C": "仅复制完整备份独立于常规序列，不改变差异基础。",
+        "D": "校验和用于检测介质/数据问题，不改变完整备份的基础语义。"
       },
       "references": [
         {
-          "title": "SQL Server 备份到 URL",
+          "title": "仅复制备份",
+          "url": "https://learn.microsoft.com/en-us/sql/relational-databases/backup-restore/copy-only-backups-sql-server"
+        },
+        {
+          "title": "备份到 Azure Blob URL",
           "url": "https://learn.microsoft.com/en-us/sql/relational-databases/backup-restore/sql-server-backup-to-url"
         }
       ]
@@ -3857,19 +3869,19 @@
       "options": [
         {
           "id": "A",
-          "text": "创建恢复后的数据库，再由团队验证并安排数据取回或应用切换"
+          "text": "新建恢复数据库，验证后安排数据取回或切换"
         },
         {
           "id": "B",
-          "text": "自动把生产原库每一行回滚且应用无需验证"
+          "text": "直接把现有主库原地回滚到目标时间点"
         },
         {
           "id": "C",
-          "text": "只把副本改成可读而不还原数据"
+          "text": "直接切换到已同步相同误操作的异地辅助库"
         },
         {
           "id": "D",
-          "text": "仅生成一份查询计划"
+          "text": "将 LTR 保留期改到目标日期，不执行还原"
         }
       ],
       "correct": [
@@ -3878,9 +3890,9 @@
       "explanation": "恢复时间点和目标库需明确，恢复后验证及生产切换是单独步骤。",
       "optionExplanations": {
         "A": "不是无条件原地撤销当前库的所有操作。",
-        "B": "不能作这种保证。",
-        "C": "与 PITR 过程不同。",
-        "D": "不属于业务数据还原。"
+        "B": "SQL Database PITR 通常生成恢复数据库，不原地撤销全部操作。",
+        "C": "不一定回到指定历史时间点。",
+        "D": "修改保留策略不产生目标时间的恢复数据库。"
       },
       "references": [
         {
@@ -3896,19 +3908,19 @@
       "options": [
         {
           "id": "A",
-          "text": "当前方案未满足目标，应评估缩短还原或采用预置副本等方案后再演练"
+          "text": "现方案不达 RTO，调整恢复路径后重测"
         },
         {
           "id": "B",
-          "text": "只要 RPO 达标就可宣布 RTO 达标"
+          "text": "只提高日志备份频率，不再测量还原耗时"
         },
         {
           "id": "C",
-          "text": "只修改文档里的耗时为 30 分钟"
+          "text": "只把 RPO 改为 30 分钟，沿用原还原流程"
         },
         {
           "id": "D",
-          "text": "把计时从还原结束后开始"
+          "text": "仅把 RTO 的计时起点移到还原完成后"
         }
       ],
       "correct": [
@@ -3917,9 +3929,9 @@
       "explanation": "RTO 应覆盖关键恢复路径及应用验证；先量化瓶颈，再调整策略并复测。",
       "optionExplanations": {
         "A": "目标要以实际流程耗时检验。",
-        "B": "两个指标独立。",
-        "C": "不能改变实际能力。",
-        "D": "不反映真实恢复耗时。"
+        "B": "这主要影响数据损失窗口，不能证明 RTO 达标。",
+        "C": "修改另一个指标不改善实际恢复时间。",
+        "D": "不反映从故障到业务恢复的实际耗时。"
       },
       "references": [
         {
@@ -3935,19 +3947,19 @@
       "options": [
         {
           "id": "A",
-          "text": "尚不能宣布业务灾备通过，应补齐依赖与端到端验证"
+          "text": "补齐依赖与端到端业务验证后再判断达标"
         },
         {
           "id": "B",
-          "text": "只要有演练截图即可忽略依赖"
+          "text": "只要 CHECKDB 通过，就认定网络、身份与作业都可用"
         },
         {
           "id": "C",
-          "text": "数据库在线就保证业务一定可用"
+          "text": "只确认备库可执行 SELECT，就结束灾备演练"
         },
         {
           "id": "D",
-          "text": "等待下一次真实故障再验证"
+          "text": "只检查复制延迟为零，不验证应用重连"
         }
       ],
       "correct": [
@@ -3956,9 +3968,9 @@
       "explanation": "HA/DR 的完成标准应包含数据、实例与外部依赖、应用访问及恢复目标。",
       "optionExplanations": {
         "A": "数据库角色就绪只证明一部分。",
-        "B": "证据不足。",
-        "C": "其他依赖可能使业务仍中断。",
-        "D": "不符合演练目的。"
+        "B": "数据库完整性检查不验证这些外部依赖。",
+        "C": "读取成功不足以证明写入和完整业务路径恢复。",
+        "D": "数据追平不等于应用端恢复。"
       },
       "references": [
         {
