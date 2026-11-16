@@ -35,6 +35,55 @@ test('DP-300 使用共用契约，覆盖五个领域、独立试卷及完整案�
   assert.throws(() => compileBank(invalid), /领域不存在/);
 });
 
+test('DP-300 两卷均分领域与多选题，基础/进阶及完整案例分配均衡', async () => {
+  const bank = await loadBank('dp-300');
+  const questions = new Map(bank.questions.map(question => [question.id, question]));
+  const caseCounts = [];
+  const basicMultipleCounts = [];
+  for (const ids of Object.values(bank.papers)) {
+    const paper = ids.map(id => questions.get(id));
+    assert.equal(paper.length, 50);
+    assert.equal(paper.filter(question => question.correct.length === 2).length, 7);
+    assert.equal(paper.filter(question => question.number <= 30).length, 15);
+    basicMultipleCounts.push(paper.filter(question => question.number <= 30 && question.correct.length === 2).length);
+    for (const domain of bank.domains) {
+      assert.equal(paper.filter(question => question.domainId === domain.id).length, domain.count / 2);
+      assert.equal(paper.filter(question => question.domainId === domain.id && question.number <= 30).length, 3);
+    }
+    const groups = bank.cases.filter(group => ids.includes(group.firstQuestionId));
+    caseCounts.push(groups.length);
+    for (const group of groups) {
+      const first = ids.indexOf(group.firstQuestionId);
+      assert.deepEqual(ids.slice(first, first + group.questionIds.length), group.questionIds);
+    }
+  }
+  assert.deepEqual(caseCounts.sort(), [2, 3]);
+  assert.deepEqual(basicMultipleCounts.sort(), [2, 3]);
+});
+
+test('DP-300 分卷变化更新版本，保留旧场次并阻止静默覆盖', async () => {
+  const source = await sourceBank('dp-300');
+  const bank = compileBank(source);
+  const previousSource = structuredClone(source);
+  [previousSource.papers.A, previousSource.papers.B] = [previousSource.papers.B, previousSource.papers.A];
+  const previousBank = compileBank(previousSource);
+  assert.notEqual(previousBank.version, bank.version);
+  assert.deepEqual(previousBank.questions, bank.questions);
+  const progress = emptyProgress(previousBank);
+  progress.active = createSession(previousBank, { mode: 'exam', paper: 'A', questionIds: previousBank.papers.A }, 1000, 'previous-paper');
+  const question = previousBank.questions.find(question => question.id === progress.active.questionIds[0]);
+  progress.active = updateAnswer(progress.active, question, question.correct);
+  progress.uncertainIds = [question.id];
+  const storage = new MemoryStorage();
+  const key = progressKey('dp-300');
+  const original = JSON.stringify(progress);
+  storage.setItem(key, original);
+  const store = openProgressStore(storage, bank);
+  assert.match(store.notice, /题库版本已更新.*原记录已保留/);
+  assert.equal(store.save(emptyProgress(bank)).ok, false);
+  assert.equal(storage.getItem(key), original);
+});
+
 test('两门考试的草稿、标记和成绩独立；重置 DP-300 保留旧 AZ-104 原始记录', async () => {
   const az = await loadBank();
   const dp = await loadBank('dp-300');
