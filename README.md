@@ -30,7 +30,7 @@ DP-300 可独立备考；若近期工作更偏 SQL，可调整其顺序。
 4. 隔天或补学后复测，尝试改变题目条件再判断；重复题得分不能单独证明掌握程度。
 5. 每周对照完整大纲扫一遍，补齐刷题没遇到的领域，结果统一记到 [REVIEW.md](REVIEW.md)。
 
-AZ-104 从[新版官方模考](https://aka.ms/az104-pa)开始；登录与首次摸底方法见 [AZ-104 指引](AZ-104.md)。官方评估用于定位缺口，不替代实操经验，也不保证正式考试结果。[官方评估说明](https://learn.microsoft.com/en-us/credentials/support/exam-duration-exam-experience/)
+AZ-104 从[新版官方模考](https://aka.ms/az104-pa)开始；登录与首次摸底方法见 [AZ-104 指引](AZ-104.md)。需要本地中文练习时，可做 [100 道原创练习题](AZ-104-PRACTICE.md)，完成后再查看[答案与解析](AZ-104-ANSWERS.md)。官方评估用于定位缺口，不替代实操经验，也不保证正式考试结果。[官方评估说明](https://learn.microsoft.com/en-us/credentials/support/exam-duration-exam-experience/)
 
 ## 学习节奏
 
