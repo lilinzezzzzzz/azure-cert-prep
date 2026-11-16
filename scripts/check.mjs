@@ -37,5 +37,8 @@ for (const path of files.filter((file) => ['.js', '.mjs'].includes(extname(file)
   if (result.status !== 0) process.exit(result.status ?? 1);
 }
 console.log('JavaScript 语法检查通过');
+const shell = spawnSync('bash', ['-n', resolve(root, 'frontend.sh')], { stdio: 'inherit' });
+if (shell.status !== 0) process.exit(shell.status ?? 1);
+console.log('服务脚本 Bash 语法检查通过');
 const tests = spawnSync(process.execPath, ['--test'], { cwd: root, stdio: 'inherit' });
 process.exitCode = tests.status ?? 1;
