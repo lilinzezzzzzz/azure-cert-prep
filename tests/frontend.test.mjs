@@ -60,6 +60,9 @@ test('服务脚本可从其他目录启动、查询、重复启动、沿用端�
   assert.equal(started.code, 0, started.stderr);
   const statePath = join(runtime, 'frontend.pid');
   const firstPid = (await readFile(statePath, 'utf8')).split('\n')[0];
+  const processGroups = (await execute('ps', ['-p', firstPid, '-o', 'pid=', '-o', 'pgid='])).stdout.trim().split(/\s+/);
+  assert.equal(processGroups[0], firstPid);
+  assert.equal(processGroups[1], firstPid, '服务应拥有独立进程组，避免启动会话退出时被连带终止');
   assert.match((await run('status')).stdout, new RegExp(`127.0.0.1:${port}`));
   assert.equal((await (await fetch(`http://127.0.0.1:${port}/data/az-104.json`)).json()).questions.length, 100);
   assert.equal((await run('start', { QUIZ_PORT: port })).code, 0);

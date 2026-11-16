@@ -130,8 +130,18 @@ start_service() {
   fi
   [[ -n "$NODE_BIN" ]] || prepare_node
   printf '\n--- 启动 %s · 端口 %s ---\n' "$(date '+%Y-%m-%d %H:%M:%S')" "$port" >> "$LOG_FILE"
-  QUIZ_PORT="$port" nohup "$NODE_BIN" "$SERVER_SCRIPT" >> "$LOG_FILE" 2>&1 < /dev/null &
-  managed_pid=$!
+  # 独立进程会话与文件描述符，确保启动终端退出后服务仍运行。
+  managed_pid="$(QUIZ_PORT="$port" "$NODE_BIN" --input-type=module - "$NODE_BIN" "$SERVER_SCRIPT" "$LOG_FILE" <<'NODE'
+import { spawn } from 'node:child_process';
+import { closeSync, openSync } from 'node:fs';
+const [node, script, logFile] = process.argv.slice(2);
+const log = openSync(logFile, 'a');
+const child = spawn(node, [script], { detached: true, stdio: ['ignore', log, log] });
+closeSync(log);
+child.once('error', (error) => { console.error(`无法启动后台进程：${error.message}`); process.exitCode = 1; });
+child.once('spawn', () => { console.log(child.pid); child.unref(); });
+NODE
+)"
   managed_birth="$(process_birth "$managed_pid")" || managed_birth=''
   if [[ -z "$managed_birth" ]]; then
     rm -f "$PID_FILE"
