@@ -50,6 +50,7 @@ export function openProgressStore(storage, bank) {
   const storageKey = progressKey(bank.id);
   let expectedRaw = null;
   let blocked = false;
+  let resetRequired = false;
   let initial = emptyProgress(bank);
   let notice = '';
   try {
@@ -59,20 +60,23 @@ export function openProgressStore(storage, bank) {
       const parsed = JSON.parse(expectedRaw);
       if (!validateProgress(parsed, bank)) {
         blocked = true;
+        resetRequired = true;
         notice = parsed?.bankVersion !== bank.version
-          ? '题库版本已更新，原记录已保留。重置旧记录前，本页的新作答仅临时保留。'
-          : '本机记录无法完整读取，原数据已保留。重置旧记录前，本页的新作答仅临时保留。';
+          ? '题库版本已更新，原记录已保留。点击“刷新页面”确认重置后可重新保存；确认前的新作答仅临时保留。'
+          : '本机记录无法完整读取，原数据已保留。点击“刷新页面”确认重置后可重新保存；确认前的新作答仅临时保留。';
       } else initial = parsed;
     }
   } catch {
     blocked = expectedRaw !== null;
+    resetRequired = expectedRaw !== null;
     notice = expectedRaw !== null
-      ? '本机记录格式损坏，原数据已保留。重置旧记录前，本页的新作答仅临时保留。'
+      ? '本机记录格式损坏，原数据已保留。点击“刷新页面”确认重置后可重新保存；确认前的新作答仅临时保留。'
       : '浏览器暂不允许保存。本页可以继续练习，刷新或关闭后可能丢失进度。';
   }
 
   return {
     initial, notice, key: storageKey,
+    get resetRequired() { return resetRequired; },
     save(next) {
       if (blocked) return { ok: false, message: notice };
       if (!validateProgress(next, bank)) return { ok: false, message: '进度未能通过校验，当前操作未写入本机记录。' };
@@ -80,6 +84,7 @@ export function openProgressStore(storage, bank) {
         if (!storage) throw new Error('unavailable');
         if (storage.getItem(storageKey) !== expectedRaw) {
           blocked = true;
+          resetRequired = false;
           notice = '另一个标签页已更新本机记录。当前页面已停止保存，请刷新后继续。';
           return { ok: false, message: notice };
         }
@@ -94,17 +99,25 @@ export function openProgressStore(storage, bank) {
     changedExternally(raw) {
       if (raw === expectedRaw) return false;
       blocked = true;
+      resetRequired = false;
       notice = '另一个标签页已更新本机记录。当前页面已停止保存，请刷新后继续。';
       return true;
     },
     reset() {
       try {
-        if (!storage || storage.getItem(storageKey) !== expectedRaw) return { ok: false, message: '本机记录已发生变化，请刷新后再重置。' };
+        if (!storage) throw new Error('unavailable');
+        if (storage.getItem(storageKey) !== expectedRaw) {
+          blocked = true;
+          resetRequired = false;
+          notice = '本机记录已发生变化，请刷新后再重置。';
+          return { ok: false, message: notice };
+        }
         const next = emptyProgress(bank);
         const raw = JSON.stringify(next);
         storage.setItem(storageKey, raw);
         expectedRaw = raw;
         blocked = false;
+        resetRequired = false;
         notice = '';
         return { ok: true, state: next };
       } catch { return { ok: false, message: '浏览器不允许重置本机记录，请检查站点存储设置。' }; }

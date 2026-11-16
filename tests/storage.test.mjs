@@ -61,6 +61,58 @@ test('旧题库版本保留原始记录，不静默丢弃或迁移答案', () =>
   assert.equal(storage.getItem(STORAGE_KEY), raw);
 });
 
+test('旧 DP-300 记录确认重置后刷新不再提示，AZ-104 记录保持原样', async () => {
+  const dp = await loadBank('dp-300');
+  const storage = new MemoryStorage();
+  const azRaw = JSON.stringify(stateWithDraft());
+  storage.setItem(STORAGE_KEY, azRaw);
+  const key = 'azure-cert-prep:dp300:v1';
+  storage.setItem(key, JSON.stringify({ ...emptyProgress(dp), bankVersion: '450da0149955957e' }));
+  const store = openProgressStore(storage, dp);
+  assert.equal(store.resetRequired, true);
+  assert.match(store.notice, /刷新页面.*确认重置/);
+  assert.equal(store.reset().ok, true);
+  assert.equal(store.resetRequired, false);
+  const refreshed = openProgressStore(storage, dp);
+  assert.equal(refreshed.notice, '');
+  assert.equal(refreshed.resetRequired, false);
+  assert.deepEqual(refreshed.initial, emptyProgress(dp));
+  const next = emptyProgress(dp);
+  next.active = createSession(dp, { mode: 'practice', questionIds: ['Q01'] }, 1000, 'new-dp-draft');
+  assert.equal(refreshed.save(next).ok, true);
+  assert.deepEqual(openProgressStore(storage, dp).initial, next);
+  assert.equal(storage.getItem(STORAGE_KEY), azRaw);
+});
+
+test('重置写入失败时保留旧记录及重置状态，允许修复存储后重试', () => {
+  const storage = new MemoryStorage();
+  const raw = '{broken';
+  storage.setItem(STORAGE_KEY, raw);
+  const store = openProgressStore(storage, bank);
+  assert.equal(store.resetRequired, true);
+  storage.failWrite = true;
+  assert.equal(store.reset().ok, false);
+  assert.equal(store.resetRequired, true);
+  assert.equal(storage.getItem(STORAGE_KEY), raw);
+  storage.failWrite = false;
+  assert.equal(store.reset().ok, true);
+  assert.equal(openProgressStore(storage, bank).notice, '');
+});
+
+test('另一标签页写入后转为普通刷新，不重置或覆盖更新后的记录', () => {
+  const storage = new MemoryStorage();
+  storage.setItem(STORAGE_KEY, '{broken');
+  const store = openProgressStore(storage, bank);
+  assert.equal(store.resetRequired, true);
+  const latest = JSON.stringify(stateWithDraft());
+  storage.setItem(STORAGE_KEY, latest);
+  assert.equal(store.changedExternally(latest), true);
+  assert.equal(store.resetRequired, false);
+  assert.equal(store.reset().ok, false);
+  assert.equal(storage.getItem(STORAGE_KEY), latest);
+  assert.deepEqual(openProgressStore(storage, bank).initial, stateWithDraft());
+});
+
 test('存储配额失败会报告错误，已有数据仍可恢复', () => {
   const storage = new MemoryStorage();
   const store = openProgressStore(storage, bank);

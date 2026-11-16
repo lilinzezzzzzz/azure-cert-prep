@@ -112,7 +112,7 @@ function shell(content) {
         el('span', {}, 'Microsoft Azure', el('span', { className: 'breadcrumb-divider' }, '/'), exam.credential),
         el('span', { className: 'save-status' }, el('span', { className: 'status-dot', 'aria-hidden': 'true' }), el('span', { id: 'save-label' }, notice ? '当前进度未保存' : '已保存在此浏览器'))),
       el('main', { className: 'content' },
-        el('div', { id: 'save-notice', className: 'notice', hidden: !notice, role: 'alert' }, el('span', {}, notice), button('刷新页面', () => confirmAction({ title: '刷新页面？', description: '本页尚未保存的进度可能丢失，刷新后读取浏览器中已保存的记录。', confirmText: '刷新', onConfirm: () => location.reload() }), 'text-button')),
+        el('div', { id: 'save-notice', className: 'notice', hidden: !notice, role: 'alert' }, el('span', {}, notice), button('刷新页面', requestRefresh, 'text-button')),
         content),
       el('footer', { className: 'page-footer' }, '原创练习用于补学与复盘，计分不等同于微软正式考试。', el('span', {}, `${exam.code} · LOCAL STUDY`))));
 }
@@ -151,7 +151,7 @@ function dashboard() {
     el('section', { className: 'mode-grid' }, ...Object.entries(modes).map(([mode, info], index) =>
       el('article', { className: `mode-card ${mode}` }, el('div', { className: 'mode-top' }, el('span', { className: 'mode-icon' }, icon(info.icon)), el('span', { className: 'mode-number' }, `0${index + 1}`)), el('h3', {}, info.title), el('p', {}, info.description), el('small', { className: 'mode-tag' }, info.label), button(['进入', info.title, icon('arrow')], () => showHome(mode), 'mode-link')))),
     domainOverview(), historyOverview(),
-    el('div', { className: 'local-data-note' }, el('p', {}, '学习记录只保存在当前浏览器。切换浏览器或清理站点数据后，需要重新开始。'), button('重置本机记录', requestReset, 'text-button muted')));
+    el('div', { className: 'local-data-note' }, el('p', {}, '学习记录只保存在当前浏览器。切换浏览器或清理站点数据后，需要重新开始。'), button('重置本机记录', () => requestReset(), 'text-button muted')));
 }
 
 function domainOverview() {
@@ -391,11 +391,17 @@ function resultPage() {
       })) : el('div', { className: 'empty-card' }, icon('check'), el('p', {}, '这个筛选下没有题目'), el('span', {}, '可以切换到全部题目，继续查看解析。'))));
 }
 
-function requestReset() {
-  confirmAction({ title: '重置本机学习记录？', description: '这将清除当前浏览器中本题库的作答进度、错题、犹豫标记与历史成绩，无法在页面中撤销。题库内容不受影响。', confirmText: '确认重置', onConfirm: () => {
+function requestRefresh() {
+  if (store.resetRequired) { requestReset({ reload: true }); return; }
+  confirmAction({ title: '刷新页面？', description: '本页尚未保存的进度可能丢失，刷新后读取浏览器中已保存的记录。', confirmText: '刷新', onConfirm: () => location.reload() });
+}
+
+function requestReset({ reload = false } = {}) {
+  confirmAction({ title: reload ? '重置旧记录并刷新？' : '重置本机学习记录？', description: `这将清除当前浏览器中 ${exam.code} 的作答进度、错题、犹豫标记与历史成绩，无法在页面中撤销。其他考试的记录和题库内容保持不变。`, confirmText: reload ? '重置并刷新' : '确认重置', onConfirm: () => {
     const reset = store.reset();
     if (!reset.ok) { notice = reset.message; updateSaveNotice(); return; }
     state = reset.state; notice = ''; view = { screen: 'home', mode: 'practice' }; render(true); announce('本机学习记录已重置。');
+    if (reload) location.reload();
   } });
 }
 
