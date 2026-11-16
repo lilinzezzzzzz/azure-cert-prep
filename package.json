@@ -1,0 +1,14 @@
+{
+  "name": "azure-cert-prep",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "engines": { "node": ">=24 <25" },
+  "packageManager": "pnpm@10.33.2",
+  "scripts": {
+    "dev": "node scripts/server.mjs",
+    "build": "node scripts/build-bank.mjs",
+    "test": "node --test",
+    "check": "node scripts/check.mjs"
+  }
+}

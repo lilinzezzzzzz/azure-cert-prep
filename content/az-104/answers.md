@@ -1,6 +1,6 @@
 # AZ-104 原创练习题：答案与解析
 
-[返回题目](AZ-104-PRACTICE.md) · [返回备考指引](AZ-104.md)
+[返回题目](questions.md) · [返回备考指引](../../docs/exams/az-104.md)
 
 先完成题目，再阅读本文件。下面的答案针对题设条件成立；条件改变时需要重新判断。解析依据所链接的微软技术文档编写，核对日期为 2026-11-16，未实际部署本套题中的云资源进行验证。
 
@@ -1110,10 +1110,10 @@
 
 ## 复盘方式
 
-对照[题目分布与混合卷](AZ-104-PRACTICE.md)统计分领域及每卷答对数，结合信心标记解释结果。多选题按本题集规则全对得 1 分，否则 0 分；这不是微软正式考试评分方法。每道错题或猜题至少回答：
+对照[题目分布与混合卷](questions.md)统计分领域及每卷答对数，结合信心标记解释结果。多选题按本题集规则全对得 1 分，否则 0 分；这不是微软正式考试评分方法。每道错题或猜题至少回答：
 
 1. 漏掉了哪个条件，或混淆了哪两种能力？
 2. 为什么正确选项满足所有条件，而其他选项不满足？
 3. 改变什么条件，会使另一种方案合理？
 
-将两个优先补学领域及下一次复测安排写入 [REVIEW.md](REVIEW.md)。新增题已补入 SSPR、外部用户、AzCopy、ACR、Container Apps、DNS、Bastion、KQL 和保管库/保留策略等主题；仍需按[官方完整大纲](https://learn.microsoft.com/en-us/credentials/certifications/resources/study-guides/az-104)检查细分技能，不能仅凭题量或重复题高分判断可通过考试。
+将两个优先补学领域及下一次复测安排写入 [REVIEW.md](../../docs/review.md)。新增题已补入 SSPR、外部用户、AzCopy、ACR、Container Apps、DNS、Bastion、KQL 和保管库/保留策略等主题；仍需按[官方完整大纲](https://learn.microsoft.com/en-us/credentials/certifications/resources/study-guides/az-104)检查细分技能，不能仅凭题量或重复题高分判断可通过考试。

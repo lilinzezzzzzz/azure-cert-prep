@@ -1,0 +1,31 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { once } from 'node:events';
+import { mkdtemp, mkdir, rm, symlink, writeFile } from 'node:fs/promises';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
+import { createStaticServer } from '../scripts/server.mjs';
+
+test('本地服务只读并限制静态根目录，拒绝越界与符号链接外逸', async (context) => {
+  const task = await mkdtemp(join(tmpdir(), 'agent-task.'));
+  const web = join(task, 'web');
+  await mkdir(web);
+  await writeFile(join(web, 'index.html'), '<h1>本机练习</h1>');
+  await writeFile(join(task, 'outside.json'), '{"private":true}');
+  await symlink(join(task, 'outside.json'), join(web, 'leak.json'));
+  const server = createStaticServer(web);
+  server.listen(0, '127.0.0.1');
+  await once(server, 'listening');
+  context.after(async () => { await new Promise((resolve) => server.close(resolve)); await rm(task, { recursive: true }); });
+  const base = `http://127.0.0.1:${server.address().port}`;
+  const response = await fetch(base);
+  assert.equal(response.status, 200);
+  assert.match(await response.text(), /本机练习/);
+  assert.match(response.headers.get('content-security-policy'), /frame-ancestors 'none'/);
+  assert.equal((await fetch(base, { method: 'HEAD' })).status, 200);
+  assert.equal((await fetch(base, { method: 'POST' })).status, 405);
+  assert.notEqual((await fetch(`${base}/..%2foutside.json`)).status, 200);
+  assert.equal((await fetch(`${base}/leak.json`)).status, 404);
+  assert.equal((await fetch(`${base}/.git/config`)).status, 404);
+  assert.equal((await fetch(`${base}/%zz`)).status, 400);
+});

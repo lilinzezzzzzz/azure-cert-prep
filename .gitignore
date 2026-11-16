@@ -19,3 +19,8 @@ Desktop.ini
 .env.*
 !.env.example
 !.env.*.example
+
+# 前端生成数据与本地开发产物
+node_modules/
+web/data/*.json
+coverage/

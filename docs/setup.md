@@ -1,6 +1,6 @@
 # 注册 Learn 与开通 Azure 免费试用
 
-[返回总览](README.md) · 官方资料核对日期：2026-11-16。以下为操作指引，未代为注册或开通订阅；实际按钮名称、资格与权益以注册页面为准。
+[返回总览](study-plan.md) · 官方资料核对日期：2026-11-16。以下为操作指引，未代为注册或开通订阅；实际按钮名称、资格与权益以注册页面为准。
 
 ## 先注册哪个
 
@@ -20,7 +20,7 @@ Learn 学习免费与登录功能见[官方 FAQ](https://learn.microsoft.com/zh-
 2. 使用你长期持有的**个人 Microsoft 账号**。已有账号直接登录；没有账号时，按登录页的“创建账号”提示完成注册与验证。
 3. 首次登录后按提示创建 Learn 个人资料；已有资料则直接使用，避免重复创建学习档案。
 4. 在头像菜单进入“设置”，核对显示名称和常用联系邮箱。**报考所用的法定姓名必须与证件一致**，不要将其与显示名称混淆。
-5. 先打开 [AZ-104 新版官方模考](https://aka.ms/az104-pa)完成摸底，具体方法见 [AZ-104 指引](AZ-104.md)；再按薄弱点从 [AZ-104 官方课程](https://learn.microsoft.com/zh-cn/training/courses/az-104t00)选择对应自学模块。直达链接打不开时，从 [AZ-104 认证页](https://learn.microsoft.com/zh-cn/credentials/certifications/azure-administrator/)进入新版 Practice Assessment。
+5. 先打开 [AZ-104 新版官方模考](https://aka.ms/az104-pa)完成摸底，具体方法见 [AZ-104 指引](exams/az-104.md)；再按薄弱点从 [AZ-104 官方课程](https://learn.microsoft.com/zh-cn/training/courses/az-104t00)选择对应自学模块。直达链接打不开时，从 [AZ-104 认证页](https://learn.microsoft.com/zh-cn/credentials/certifications/azure-administrator/)进入新版 Practice Assessment。
 
 **完成标志：** 能进入个人资料，学习后能查看自己的进度。此阶段不需要开通 Azure 订阅或绑定银行卡。
 
@@ -54,7 +54,7 @@ Learn 学习免费与登录功能见[官方 FAQ](https://learn.microsoft.com/zh-
 
 1. 确认当前选中的是自己的练习订阅，单独建立资源组，例如 `rg-az104-lab`。
 2. 在门户搜索“免费服务 / Free services”，从入口选择练习资源；创建前再次核对区域、SKU、数量及价格，免费入口不代表所有可选配置都免费。
-3. 对照 [AZ-104 最小练习](AZ-104.md)逐项操作，用测试数据验证结果，在 [REVIEW.md](REVIEW.md)记录结论。
+3. 对照 [AZ-104 最小练习](exams/az-104.md)逐项操作，用测试数据验证结果，在 [REVIEW.md](review.md)记录结论。
 4. 实验结束后清理不再需要的资源；删除整个练习资源组前，核对其中只有可丢弃的实验资源。
 
 操作参考：[创建免费账户包含的服务](https://learn.microsoft.com/zh-cn/azure/cost-management-billing/manage/create-free-services)。
