@@ -1,6 +1,6 @@
 import { createHash } from 'node:crypto';
+import { examFor } from '../web/src/exams.js';
 
-const domainIds = ['identity', 'storage', 'compute', 'network', 'monitor'];
 const questionIds = Array.from({ length: 100 }, (_, index) => `Q${String(index + 1).padStart(2, '0')}`);
 const isRecord = (value) => value !== null && typeof value === 'object' && !Array.isArray(value);
 
@@ -37,7 +37,8 @@ function uniqueIds(value, knownIds, path) {
 /** Validate the authoring boundary and build the existing, order-stable runtime contract. */
 export function compileBank(source) {
   objectFields(source, ['schemaVersion', 'id', 'title', 'metadata', 'domains', 'questions', 'papers', 'cases'], 'bank');
-  requireCondition(source.schemaVersion === 1 && source.id === 'az-104', 'schemaVersion/id 不受支持');
+  requireCondition(source.schemaVersion === 1, 'schemaVersion/id 不受支持');
+  const { domainIds } = examFor(source.id);
   text(source.title, 'title');
   objectFields(source.metadata, ['studyGuideUrl', 'skillsMeasuredDate', 'reviewedDate'], 'metadata');
   httpsUrl(source.metadata.studyGuideUrl, 'metadata.studyGuideUrl');

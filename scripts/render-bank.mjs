@@ -36,10 +36,10 @@ function sections(bank, renderQuestion) {
 export function renderQuestions(source, bank) {
   const multiple = bank.questions.filter((question) => question.correct.length === 2).length;
   let output = `# ${bank.title}题集\n\n${generatedNote}\n\n`;
-  output += '[返回备考指引](../../docs/exams/az-104.md) · [答案与逐项解析](answers.md)\n\n';
-  output += `本题集按 [AZ-104 官方大纲](${source.metadata.studyGuideUrl})的五个能力域自行编写，参考大纲版本为 ${source.metadata.skillsMeasuredDate}，技术资料核对日期为 ${source.metadata.reviewedDate}。共 **${bank.questions.length} 道原创题**（${bank.questions.length - multiple} 道单选、${multiple} 道多选），用于中文摸底和定向补学；不是微软官方模考、真题或第三方题库摘录。\n\n`;
+  output += `[返回备考指引](../../docs/exams/${bank.id}.md) · [答案与逐项解析](answers.md)\n\n`;
+  output += `本题集按 [${bank.id.toUpperCase()} 官方大纲](${source.metadata.studyGuideUrl})的五个能力域自行编写，参考大纲版本为 ${source.metadata.skillsMeasuredDate}，技术资料核对日期为 ${source.metadata.reviewedDate}。共 **${bank.questions.length} 道原创题**（${bank.questions.length - multiple} 道单选、${multiple} 道多选），用于中文摸底和定向补学；不是微软官方模考、真题或第三方题库摘录。\n\n`;
   output += `题库内容版本：\`${bank.version}\`。\n\n`;
-  output += '未注明题型的题均为单选；多选题会明确要求选择两项。第一遍不查资料，另记答案与信心等级（确定 / 犹豫 / 猜测），做完再打开解析。Q01–Q30 保留为基础卷；Q31–Q100 为补充与进阶题，包含命令/KQL 阅读及五组连续案例。可按下表分成两套 50 题混合卷，每套建议预留 100–120 分钟；时间为练习建议，不是正式考试规格。\n\n';
+  output += `未注明题型的题均为单选；多选题会明确要求选择两项。第一遍不查资料，另记答案与信心等级（确定 / 犹豫 / 猜测），做完再打开解析。Q01–Q30 保留为基础卷；Q31–Q100 为补充与进阶题，包含${bank.id === 'az-104' ? '命令/KQL' : ' T-SQL/运维场景'} 阅读及五组连续案例。可按下表分成两套 50 题混合卷，每套建议预留 100–120 分钟；时间为练习建议，不是正式考试规格。\n\n`;
   output += '## 题目分布\n\n| 领域 | 官方权重 | 本套题号 | 题量 |\n| --- | --- | --- | --- |\n';
   for (const domain of bank.domains) {
     const metadata = source.domains.find((item) => item.id === domain.id);
@@ -69,7 +69,7 @@ export function renderQuestions(source, bank) {
 
 export function renderAnswers(source, bank) {
   let output = `# ${bank.title}：答案与解析\n\n${generatedNote}\n\n`;
-  output += '[返回题目](questions.md) · [返回备考指引](../../docs/exams/az-104.md)\n\n';
+  output += `[返回题目](questions.md) · [返回备考指引](../../docs/exams/${bank.id}.md)\n\n`;
   output += `先完成题目，再阅读本文件。下面的答案针对题设条件成立；条件改变时需要重新判断。解析依据所链接的微软技术文档编写，核对日期为 ${source.metadata.reviewedDate}，未实际部署本套题中的云资源进行验证。\n\n题库内容版本：\`${bank.version}\`。\n`;
   output += sections(bank, (question) => {
     const reasons = question.options.filter((option) => Object.hasOwn(question.optionExplanations, option.id)).map((option) => `- **${option.id} ${question.correct.includes(option.id) ? '正确' : '排除'}：** ${question.optionExplanations[option.id]}`);
@@ -77,6 +77,6 @@ export function renderAnswers(source, bank) {
     return `**正确答案：${question.correct.join('、')}。** ${question.explanation}\n\n${reasons.join('\n')}\n\n依据：${references}。`;
   });
   output += '\n## 复盘方式\n\n对照[题目分布与混合卷](questions.md)统计分领域及每卷答对数，结合信心标记解释结果。多选题按本题集规则全对得 1 分，否则 0 分；这不是微软正式考试评分方法。每道错题或猜题至少回答：\n\n1. 漏掉了哪个条件，或混淆了哪两种能力？\n2. 为什么正确选项满足所有条件，而其他选项不满足？\n3. 改变什么条件，会使另一种方案合理？\n\n';
-  output += `将两个优先补学领域及下一次复测安排写入 [REVIEW.md](../../docs/review.md)。新增题已补入 SSPR、外部用户、AzCopy、ACR、Container Apps、DNS、Bastion、KQL 和保管库/保留策略等主题；仍需按[官方完整大纲](${source.metadata.studyGuideUrl})检查细分技能，不能仅凭题量或重复题高分判断可通过考试。\n`;
+  output += `将两个优先补学领域及下一次复测安排写入 [REVIEW.md](../../docs/review.md)。${bank.id === 'az-104' ? '新增题已补入 SSPR、外部用户、AzCopy、ACR、Container Apps、DNS、Bastion、KQL 和保管库/保留策略等主题；' : '题目覆盖平台选择、安全、性能、自动化和恢复场景；'}仍需按[官方完整大纲](${source.metadata.studyGuideUrl})检查细分技能，不能仅凭题量或重复题高分判断可通过考试。\n`;
   return output;
 }

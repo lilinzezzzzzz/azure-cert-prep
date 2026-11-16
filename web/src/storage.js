@@ -1,6 +1,7 @@
+import { progressKey } from './exams.js';
 import { isCorrect } from './quiz.js';
 
-export const STORAGE_KEY = 'azure-cert-prep:az104:v1';
+export const STORAGE_KEY = progressKey('az-104');
 
 export function emptyProgress(bank) {
   return { schemaVersion: 1, bankVersion: bank.version, active: null, stats: {}, uncertainIds: [], history: [] };
@@ -46,13 +47,14 @@ export function validateProgress(value, bank) {
 }
 
 export function openProgressStore(storage, bank) {
+  const storageKey = progressKey(bank.id);
   let expectedRaw = null;
   let blocked = false;
   let initial = emptyProgress(bank);
   let notice = '';
   try {
     if (!storage) throw new Error('unavailable');
-    expectedRaw = storage.getItem(STORAGE_KEY);
+    expectedRaw = storage.getItem(storageKey);
     if (expectedRaw !== null) {
       const parsed = JSON.parse(expectedRaw);
       if (!validateProgress(parsed, bank)) {
@@ -70,19 +72,19 @@ export function openProgressStore(storage, bank) {
   }
 
   return {
-    initial, notice,
+    initial, notice, key: storageKey,
     save(next) {
       if (blocked) return { ok: false, message: notice };
       if (!validateProgress(next, bank)) return { ok: false, message: '进度未能通过校验，当前操作未写入本机记录。' };
       try {
         if (!storage) throw new Error('unavailable');
-        if (storage.getItem(STORAGE_KEY) !== expectedRaw) {
+        if (storage.getItem(storageKey) !== expectedRaw) {
           blocked = true;
           notice = '另一个标签页已更新本机记录。当前页面已停止保存，请刷新后继续。';
           return { ok: false, message: notice };
         }
         const raw = JSON.stringify(next);
-        storage.setItem(STORAGE_KEY, raw);
+        storage.setItem(storageKey, raw);
         expectedRaw = raw;
         return { ok: true, message: '' };
       } catch {
@@ -97,10 +99,10 @@ export function openProgressStore(storage, bank) {
     },
     reset() {
       try {
-        if (!storage || storage.getItem(STORAGE_KEY) !== expectedRaw) return { ok: false, message: '本机记录已发生变化，请刷新后再重置。' };
+        if (!storage || storage.getItem(storageKey) !== expectedRaw) return { ok: false, message: '本机记录已发生变化，请刷新后再重置。' };
         const next = emptyProgress(bank);
         const raw = JSON.stringify(next);
-        storage.setItem(STORAGE_KEY, raw);
+        storage.setItem(storageKey, raw);
         expectedRaw = raw;
         blocked = false;
         notice = '';

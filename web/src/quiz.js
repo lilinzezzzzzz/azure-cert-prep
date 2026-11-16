@@ -1,5 +1,8 @@
+import { examFor } from './exams.js';
+
 export function assertBank(bank) {
-  if (bank?.schemaVersion !== 1 || bank.id !== 'az-104' || typeof bank.version !== 'string' || !Array.isArray(bank.questions) || bank.questions.length !== 100) throw new Error('题库版本或结构不正确，请重新构建题库');
+  if (bank?.schemaVersion !== 1 || typeof bank.version !== 'string' || !Array.isArray(bank.questions) || bank.questions.length !== 100) throw new Error('题库版本或结构不正确，请重新构建题库');
+  examFor(bank.id);
   const ids = new Set();
   for (const question of bank.questions) {
     if (!question || ids.has(question.id) || typeof question.stem !== 'string' || !Array.isArray(question.options) || !Array.isArray(question.correct) || ![1, 2].includes(question.correct.length)) throw new Error('题目结构不完整');

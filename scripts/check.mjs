@@ -1,7 +1,7 @@
 import { readdir, readFile, access } from 'node:fs/promises';
 import { resolve, dirname, extname } from 'node:path';
 import { spawnSync } from 'node:child_process';
-import { buildBank, root } from './build-bank.mjs';
+import { buildBanks, root } from './build-bank.mjs';
 
 if (Number(process.versions.node.split('.')[0]) !== 24) throw new Error('请先 nvm use，使用 .nvmrc 指定的 Node 24');
 
@@ -16,8 +16,8 @@ async function filesIn(directory) {
   return files;
 }
 
-const bank = await buildBank({ check: true });
-console.log(`题库校验通过：${bank.questions.length} 题、五组案例、两套 50 题卷`);
+const banks = await buildBanks({ check: true });
+for (const bank of banks) console.log(`${bank.id} 题库校验通过：${bank.questions.length} 题、五组案例、两套 50 题卷`);
 const files = await filesIn(root);
 let links = 0;
 for (const path of files.filter((file) => extname(file) === '.md')) {

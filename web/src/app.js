@@ -1,5 +1,6 @@
 import { assertBank, createSession, domainResults, finishSession, hasCompleteAnswer, hasExpired, isCorrect, recordFinished, remainingSeconds, retryQuestion, selectQuestions, submitPractice, updateAnswer } from './quiz.js';
-import { openProgressStore, STORAGE_KEY } from './storage.js';
+import { exams, examFor } from './exams.js';
+import { openProgressStore } from './storage.js';
 import { button, confirmAction, duration, el, icon, inline, percent } from './ui.js';
 
 const modes = {
@@ -8,6 +9,8 @@ const modes = {
   review: { title: '错题复习', subtitle: '把薄弱点，再练一遍', description: '集中复习答错和标记犹豫的题目，巩固理解。', label: '错题 + 犹豫题', icon: 'review' },
 };
 const app = document.querySelector('#app');
+const examId = new URL(location.href).searchParams.get('exam') ?? 'az-104';
+let exam;
 let bank;
 let state;
 let store;
@@ -75,6 +78,21 @@ function showHome(mode = null) {
   render(true);
 }
 
+function coursePicker() {
+  return el('form', { className: 'course-picker', onSubmit: (event) => {
+    event.preventDefault();
+    const id = new FormData(event.currentTarget).get('exam');
+    examFor(id);
+    if (id === examId) return;
+    const navigate = () => { location.href = `/?exam=${id}`; };
+    if (notice) confirmAction({ title: '切换考试？', description: '当前有保存提示。切换页面可能丢失尚未保存的作答，请先确认。', confirmText: '继续切换', onConfirm: navigate });
+    else navigate();
+  } }, el('label', { for: 'exam-picker' }, '考试题库'),
+  el('select', { id: 'exam-picker', name: 'exam', 'aria-describedby': 'exam-picker-hint' }, ...Object.entries(exams).map(([id, info]) => el('option', { value: id, selected: id === examId }, info.code))),
+  el('button', { type: 'submit', className: 'button secondary small' }, '切换'),
+  el('small', { id: 'exam-picker-hint' }, '各考试进度独立；切换不暂停模考计时。'));
+}
+
 function shell(content) {
   const selectedMode = view.screen === 'quiz' ? state.active?.mode : view.screen === 'setup' ? view.mode : null;
   const nav = el('nav', { 'aria-label': '主菜单', className: 'main-nav' },
@@ -87,16 +105,16 @@ function shell(content) {
   return el('div', { className: 'app-layout' },
     el('aside', { className: 'sidebar' },
       button([el('span', { className: 'brand-mark' }, 'az'), el('span', { className: 'brand-text' }, 'Azure Prep', el('small', {}, '认证练习台'))], () => showHome(), 'brand'),
-      el('div', { className: 'sidebar-label' }, '学习空间'), nav,
-      el('div', { className: 'sidebar-bottom' }, el('div', { className: 'course-code' }, icon('cloud'), 'AZ-104'), el('p', {}, 'Azure 管理员', el('br'), '100 道原创中文练习'), el('span', { className: 'local-badge' }, '本机学习 · 无需账号'))),
+      coursePicker(), el('div', { className: 'sidebar-label' }, '学习空间'), nav,
+      el('div', { className: 'sidebar-bottom' }, el('div', { className: 'course-code' }, icon('cloud'), exam.code), el('p', {}, exam.label, el('br'), `${bank.questions.length} 道原创中文练习`), el('span', { className: 'local-badge' }, '本机学习 · 无需账号'))),
     el('div', { className: 'main-shell' },
       el('header', { className: 'topbar' },
-        el('span', {}, 'Microsoft Azure', el('span', { className: 'breadcrumb-divider' }, '/'), 'Administrator Associate'),
+        el('span', {}, 'Microsoft Azure', el('span', { className: 'breadcrumb-divider' }, '/'), exam.credential),
         el('span', { className: 'save-status' }, el('span', { className: 'status-dot', 'aria-hidden': 'true' }), el('span', { id: 'save-label' }, notice ? '当前进度未保存' : '已保存在此浏览器'))),
       el('main', { className: 'content' },
         el('div', { id: 'save-notice', className: 'notice', hidden: !notice, role: 'alert' }, el('span', {}, notice), button('刷新页面', () => confirmAction({ title: '刷新页面？', description: '本页尚未保存的进度可能丢失，刷新后读取浏览器中已保存的记录。', confirmText: '刷新', onConfirm: () => location.reload() }), 'text-button')),
         content),
-      el('footer', { className: 'page-footer' }, '原创练习用于补学与复盘，计分不等同于微软正式考试。', el('span', {}, 'AZ-104 · LOCAL STUDY'))));
+      el('footer', { className: 'page-footer' }, '原创练习用于补学与复盘，计分不等同于微软正式考试。', el('span', {}, `${exam.code} · LOCAL STUDY`))));
 }
 
 function heading(kicker, title, description) {
@@ -122,10 +140,10 @@ function dashboard() {
   const correct = Object.values(state.stats).filter((stat) => stat.lastCorrect).length;
   const wrong = Object.values(state.stats).filter((stat) => !stat.lastCorrect).length;
   return el('div', {},
-    heading('YOUR AZURE JOURNEY', 'AZ-104 练习工作台', '先做题找到薄弱点，再用解析和实操把知识连起来。'),
+    heading('YOUR AZURE JOURNEY', `${exam.code} 练习工作台`, '先做题找到薄弱点，再用解析和实操把知识连起来。'),
     resumeCard(),
     el('section', { className: 'stats-grid', 'aria-label': '学习统计' },
-      statCard('原创题库', '100', '86 道单选 · 14 道多选', 'practice'),
+      statCard('原创题库', bank.questions.length, `${bank.questions.filter((question) => question.correct.length === 1).length} 道单选 · ${bank.questions.filter((question) => question.correct.length === 2).length} 道多选`, 'practice'),
       statCard('已练题目', attempted, '按已评判的不同题目统计', 'check'),
       statCard('当前正确率', percent(correct, attempted), '每道题最近一次已评判结果', 'exam'),
       statCard('待巩固错题', wrong, `${state.uncertainIds.length} 道标记犹豫`, 'flag')),
@@ -384,7 +402,7 @@ function requestReset() {
 function render(focus = false) {
   document.querySelector('#announcer').textContent = '';
   const title = view.screen === 'quiz' ? modeName(state.active) : view.screen === 'setup' ? modes[view.mode].title : view.screen === 'result' ? '成绩与复盘' : '练习工作台';
-  document.title = `${title} · AZ-104`;
+  document.title = `${title} · ${exam.code}`;
   app.replaceChildren(shell(view.screen === 'quiz' ? quiz() : view.screen === 'setup' ? setup() : view.screen === 'result' ? resultPage() : dashboard()));
   if (focus) document.querySelector('#view-heading')?.focus();
 }
@@ -400,9 +418,11 @@ function tick() {
 
 async function boot() {
   try {
-    const response = await fetch('/data/az-104.json');
+    exam = examFor(examId);
+    const response = await fetch(`/data/${examId}.json`);
     if (!response.ok) throw new Error('题库加载失败，请重新运行 pnpm dev。');
     bank = assertBank(await response.json());
+    if (bank.id !== examId) throw new Error('加载的题库与所选考试不一致，请重新构建。');
     questions = new Map(bank.questions.map((question) => [question.id, question]));
     let browserStorage = null;
     try { browserStorage = window.localStorage; } catch { /* 显式降级到临时作答，提示由存储层提供。 */ }
@@ -410,13 +430,13 @@ async function boot() {
     state = store.initial; notice = store.notice;
     if (state.active && hasExpired(state.active)) finish('timeout');
     else { view = state.active ? { screen: 'quiz' } : { screen: 'home', mode: 'practice' }; render(); }
-    window.addEventListener('storage', (event) => { if ((event.key === STORAGE_KEY || event.key === null) && store.changedExternally(event.key === null ? null : event.newValue)) { notice = '另一个标签页已更新记录。当前页面已停止保存，请刷新后继续。'; updateSaveNotice(); announce(notice); } });
+    window.addEventListener('storage', (event) => { if ((event.key === store.key || event.key === null) && store.changedExternally(event.key === null ? null : event.newValue)) { notice = '另一个标签页已更新记录。当前页面已停止保存，请刷新后继续。'; updateSaveNotice(); announce(notice); } });
     let interval = window.setInterval(tick, 1000);
     document.addEventListener('visibilitychange', tick);
     window.addEventListener('pageshow', () => { clearInterval(interval); interval = window.setInterval(tick, 1000); tick(); });
     window.addEventListener('pagehide', () => clearInterval(interval));
   } catch (error) {
-    app.replaceChildren(el('main', { className: 'loading' }, el('h1', { id: 'view-heading', tabIndex: -1 }, '页面暂时无法准备好'), el('p', {}, error.message), button('重新加载', () => location.reload())));
+    app.replaceChildren(el('main', { className: 'loading' }, el('h1', { id: 'view-heading', tabIndex: -1 }, '页面暂时无法准备好'), el('p', {}, error.message), button('重新加载', () => location.reload()), el('a', { href: '/?exam=az-104' }, '打开 AZ-104'), el('a', { href: '/?exam=dp-300' }, '打开 DP-300')));
   }
 }
 

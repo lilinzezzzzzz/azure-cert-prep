@@ -56,6 +56,11 @@
 }
 
 @layer components {
+  .course-picker { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 8px; margin-block: 24px 8px; }
+  .course-picker label, .course-picker small { grid-column: 1 / -1; }
+  .course-picker select { min-inline-size: 0; padding: 6px; border-radius: 6px; border: 1px solid var(--line); background: white; color: var(--ink); }
+  .course-picker small { font-size: 11px; color: #beced5; }
+
   .brand { color: inherit; background: none; border: 0; display: flex; align-items: center; gap: 12px; text-align: start; padding: 0 8px; min-block-size: 48px; }
   .brand-mark { display: grid; place-items: center; inline-size: 43px; block-size: 43px; background: #57d8be; color: #123c3a; border-radius: 13px 13px 13px 3px; font-size: 24px; font-weight: 800; letter-spacing: -2px; padding-inline-end: 3px; }
   .brand-text { font-size: 18px; font-weight: 700; letter-spacing: -.5px; line-height: 1.3; }
@@ -98,7 +103,7 @@
   .domain-section, .history-section { margin-block-start: 34px; }
   .domain-card { background: white; border: 1px solid var(--line); padding: 18px 16px 10px; border-radius: 12px; min-inline-size: 0; }
   .domain-number { color: #80939d; font-size: 10px; letter-spacing: 1px; }
-  .domain-card h3 { font-size: 13px; margin-block: 10px 15px; white-space: nowrap; }
+  .domain-card h3 { font-size: 13px; margin-block: 10px 15px; white-space: normal; overflow-wrap: anywhere; }
   .domain-card p { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 3px; font-size: 10px; color: var(--muted); margin-block-end: 8px; }
   .domain-card .text-button { font-size: 10px; padding-inline: 0; inline-size: 100%; justify-content: space-between; }
   .domain-card .icon { inline-size: 14px; }
@@ -257,7 +262,8 @@
   }
   @media (max-width: 1020px) {
     .app-layout { display: block; }
-    .sidebar { position: static; block-size: auto; padding: 14px 24px; display: flex; flex-direction: row; align-items: center; gap: 28px; }
+    .course-picker { margin: 0; flex: 0 0 220px; }
+    .sidebar { flex-wrap: wrap; position: static; block-size: auto; padding: 14px 24px; display: flex; flex-direction: row; align-items: center; gap: 28px; }
     .brand-text { font-size: 16px; }
     .brand-text small, .sidebar-label, .sidebar-bottom { display: none; }
     .brand-mark { inline-size: 36px; block-size: 36px; font-size: 21px; }
@@ -280,10 +286,11 @@
     .section-heading > span { display: none; }
   }
   @media (max-width: 600px) {
+    .course-picker { flex-basis: auto; inline-size: 100%; }
     .sidebar { flex-direction: column; padding: 16px 18px 12px; gap: 15px; align-items: start; }
     .brand-text small { display: none; }
-    .main-nav { margin: 0; inline-size: 100%; justify-content: space-between; }
-    .nav-button { gap: 6px; padding: 10px 11px; min-block-size: 44px; }
+    .main-nav { margin: 0; inline-size: 100%; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); }
+    .nav-button { flex-direction: column; gap: 5px; padding: 8px 4px; min-block-size: 44px; font-size: 11px; white-space: nowrap; }
     .nav-button .icon { inline-size: 16px; }
     .topbar { padding: 13px 20px; font-size: 10px; gap: 10px; flex-wrap: wrap; }
     .topbar > span:first-child { font-size: 10px; }
