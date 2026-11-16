@@ -20,7 +20,7 @@ Learn 学习免费与登录功能见[官方 FAQ](https://learn.microsoft.com/zh-
 2. 使用你长期持有的**个人 Microsoft 账号**。已有账号直接登录；没有账号时，按登录页的“创建账号”提示完成注册与验证。
 3. 首次登录后按提示创建 Learn 个人资料；已有资料则直接使用，避免重复创建学习档案。
 4. 在头像菜单进入“设置”，核对显示名称和常用联系邮箱。**报考所用的法定姓名必须与证件一致**，不要将其与显示名称混淆。
-5. 打开 [AZ-104 官方课程](https://learn.microsoft.com/zh-cn/training/courses/az-104t00)，进入自学模块开始学习；需要摸底时，从 [AZ-104 认证页](https://learn.microsoft.com/zh-cn/credentials/certifications/azure-administrator/)进入新版 Practice Assessment。
+5. 先打开 [AZ-104 新版官方模考](https://aka.ms/az104-pa)完成摸底，具体方法见 [AZ-104 指引](AZ-104.md)；再按薄弱点从 [AZ-104 官方课程](https://learn.microsoft.com/zh-cn/training/courses/az-104t00)选择对应自学模块。直达链接打不开时，从 [AZ-104 认证页](https://learn.microsoft.com/zh-cn/credentials/certifications/azure-administrator/)进入新版 Practice Assessment。
 
 **完成标志：** 能进入个人资料，学习后能查看自己的进度。此阶段不需要开通 Azure 订阅或绑定银行卡。
 
