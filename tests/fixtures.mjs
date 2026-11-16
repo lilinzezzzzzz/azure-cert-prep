@@ -1,12 +1,9 @@
-import { readFile } from 'node:fs/promises';
-import { resolve } from 'node:path';
-import { parseBank, root } from '../scripts/build-bank.mjs';
+import { loadSourceBank } from '../scripts/build-bank.mjs';
+import { compileBank } from '../scripts/bank-source.mjs';
 
-export async function sourceMarkdown() {
-  return Promise.all(['questions', 'answers'].map((name) => readFile(resolve(root, `content/az-104/${name}.md`), 'utf8')));
-}
+export async function sourceBank() { return loadSourceBank(); }
 
-export async function loadBank() { return parseBank(...await sourceMarkdown()); }
+export async function loadBank() { return compileBank(await sourceBank()); }
 
 export class MemoryStorage {
   values = new Map();

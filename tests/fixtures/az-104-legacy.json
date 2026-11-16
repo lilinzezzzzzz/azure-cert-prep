@@ -1,0 +1,419 @@
+{
+  "description": "格式迁移前生成的合成进度，不含真实用户数据",
+  "version": "69176a370677e2cb",
+  "runtimeSha256": "d1ee2033691e42ed7517e8118491bbf5e925fa24e5767f264fe38459a26f5cf1",
+  "progress": {
+    "schemaVersion": 1,
+    "bankVersion": "69176a370677e2cb",
+    "active": {
+      "id": "legacy-active",
+      "mode": "exam",
+      "paper": "A",
+      "bankVersion": "69176a370677e2cb",
+      "questionIds": [
+        "Q01",
+        "Q03",
+        "Q05",
+        "Q07",
+        "Q31",
+        "Q33",
+        "Q35",
+        "Q37",
+        "Q39",
+        "Q41",
+        "Q46",
+        "Q47",
+        "Q08",
+        "Q10",
+        "Q12",
+        "Q48",
+        "Q50",
+        "Q52",
+        "Q54",
+        "Q58",
+        "Q59",
+        "Q14",
+        "Q16",
+        "Q18",
+        "Q20",
+        "Q60",
+        "Q62",
+        "Q64",
+        "Q66",
+        "Q68",
+        "Q70",
+        "Q71",
+        "Q72",
+        "Q21",
+        "Q23",
+        "Q25",
+        "Q77",
+        "Q79",
+        "Q81",
+        "Q83",
+        "Q84",
+        "Q85",
+        "Q86",
+        "Q27",
+        "Q29",
+        "Q91",
+        "Q93",
+        "Q95",
+        "Q99",
+        "Q100"
+      ],
+      "index": 13,
+      "answers": {
+        "Q01": [
+          "B"
+        ],
+        "Q46": [
+          "A",
+          "C"
+        ]
+      },
+      "checkedIds": [],
+      "startedAt": 2000000,
+      "deadline": 8000000
+    },
+    "stats": {
+      "Q02": {
+        "lastCorrect": true,
+        "updatedAt": 1600000
+      },
+      "Q04": {
+        "lastCorrect": false,
+        "updatedAt": 1600000
+      },
+      "Q06": {
+        "lastCorrect": false,
+        "updatedAt": 1600000
+      },
+      "Q32": {
+        "lastCorrect": false,
+        "updatedAt": 1600000
+      },
+      "Q34": {
+        "lastCorrect": false,
+        "updatedAt": 1600000
+      },
+      "Q36": {
+        "lastCorrect": false,
+        "updatedAt": 1600000
+      },
+      "Q38": {
+        "lastCorrect": false,
+        "updatedAt": 1600000
+      },
+      "Q40": {
+        "lastCorrect": false,
+        "updatedAt": 1600000
+      },
+      "Q42": {
+        "lastCorrect": false,
+        "updatedAt": 1600000
+      },
+      "Q43": {
+        "lastCorrect": false,
+        "updatedAt": 1600000
+      },
+      "Q44": {
+        "lastCorrect": false,
+        "updatedAt": 1600000
+      },
+      "Q45": {
+        "lastCorrect": false,
+        "updatedAt": 1600000
+      },
+      "Q09": {
+        "lastCorrect": false,
+        "updatedAt": 1600000
+      },
+      "Q11": {
+        "lastCorrect": false,
+        "updatedAt": 1600000
+      },
+      "Q13": {
+        "lastCorrect": false,
+        "updatedAt": 1600000
+      },
+      "Q49": {
+        "lastCorrect": false,
+        "updatedAt": 1600000
+      },
+      "Q51": {
+        "lastCorrect": false,
+        "updatedAt": 1600000
+      },
+      "Q53": {
+        "lastCorrect": false,
+        "updatedAt": 1600000
+      },
+      "Q55": {
+        "lastCorrect": false,
+        "updatedAt": 1600000
+      },
+      "Q56": {
+        "lastCorrect": false,
+        "updatedAt": 1600000
+      },
+      "Q57": {
+        "lastCorrect": false,
+        "updatedAt": 1600000
+      },
+      "Q15": {
+        "lastCorrect": false,
+        "updatedAt": 1600000
+      },
+      "Q17": {
+        "lastCorrect": false,
+        "updatedAt": 1600000
+      },
+      "Q19": {
+        "lastCorrect": false,
+        "updatedAt": 1600000
+      },
+      "Q61": {
+        "lastCorrect": false,
+        "updatedAt": 1600000
+      },
+      "Q63": {
+        "lastCorrect": false,
+        "updatedAt": 1600000
+      },
+      "Q65": {
+        "lastCorrect": false,
+        "updatedAt": 1600000
+      },
+      "Q67": {
+        "lastCorrect": false,
+        "updatedAt": 1600000
+      },
+      "Q69": {
+        "lastCorrect": false,
+        "updatedAt": 1600000
+      },
+      "Q73": {
+        "lastCorrect": false,
+        "updatedAt": 1600000
+      },
+      "Q74": {
+        "lastCorrect": false,
+        "updatedAt": 1600000
+      },
+      "Q75": {
+        "lastCorrect": false,
+        "updatedAt": 1600000
+      },
+      "Q76": {
+        "lastCorrect": false,
+        "updatedAt": 1600000
+      },
+      "Q22": {
+        "lastCorrect": false,
+        "updatedAt": 1600000
+      },
+      "Q24": {
+        "lastCorrect": false,
+        "updatedAt": 1600000
+      },
+      "Q26": {
+        "lastCorrect": false,
+        "updatedAt": 1600000
+      },
+      "Q78": {
+        "lastCorrect": false,
+        "updatedAt": 1600000
+      },
+      "Q80": {
+        "lastCorrect": false,
+        "updatedAt": 1600000
+      },
+      "Q82": {
+        "lastCorrect": false,
+        "updatedAt": 1600000
+      },
+      "Q87": {
+        "lastCorrect": false,
+        "updatedAt": 1600000
+      },
+      "Q88": {
+        "lastCorrect": true,
+        "updatedAt": 1600000
+      },
+      "Q89": {
+        "lastCorrect": false,
+        "updatedAt": 1600000
+      },
+      "Q90": {
+        "lastCorrect": false,
+        "updatedAt": 1600000
+      },
+      "Q28": {
+        "lastCorrect": false,
+        "updatedAt": 1600000
+      },
+      "Q30": {
+        "lastCorrect": false,
+        "updatedAt": 1600000
+      },
+      "Q92": {
+        "lastCorrect": false,
+        "updatedAt": 1600000
+      },
+      "Q94": {
+        "lastCorrect": false,
+        "updatedAt": 1600000
+      },
+      "Q96": {
+        "lastCorrect": false,
+        "updatedAt": 1600000
+      },
+      "Q97": {
+        "lastCorrect": false,
+        "updatedAt": 1600000
+      },
+      "Q98": {
+        "lastCorrect": false,
+        "updatedAt": 1600000
+      }
+    },
+    "uncertainIds": [
+      "Q42",
+      "Q46"
+    ],
+    "history": [
+      {
+        "id": "legacy-completed",
+        "mode": "exam",
+        "paper": "B",
+        "bankVersion": "69176a370677e2cb",
+        "questionIds": [
+          "Q02",
+          "Q04",
+          "Q06",
+          "Q32",
+          "Q34",
+          "Q36",
+          "Q38",
+          "Q40",
+          "Q42",
+          "Q43",
+          "Q44",
+          "Q45",
+          "Q09",
+          "Q11",
+          "Q13",
+          "Q49",
+          "Q51",
+          "Q53",
+          "Q55",
+          "Q56",
+          "Q57",
+          "Q15",
+          "Q17",
+          "Q19",
+          "Q61",
+          "Q63",
+          "Q65",
+          "Q67",
+          "Q69",
+          "Q73",
+          "Q74",
+          "Q75",
+          "Q76",
+          "Q22",
+          "Q24",
+          "Q26",
+          "Q78",
+          "Q80",
+          "Q82",
+          "Q87",
+          "Q88",
+          "Q89",
+          "Q90",
+          "Q28",
+          "Q30",
+          "Q92",
+          "Q94",
+          "Q96",
+          "Q97",
+          "Q98"
+        ],
+        "index": 0,
+        "answers": {
+          "Q02": [
+            "D"
+          ],
+          "Q88": [
+            "A",
+            "C"
+          ]
+        },
+        "checkedIds": [],
+        "startedAt": 1000000,
+        "deadline": 7000000,
+        "finishedAt": 1600000,
+        "reason": "manual",
+        "gradedIds": [
+          "Q02",
+          "Q04",
+          "Q06",
+          "Q32",
+          "Q34",
+          "Q36",
+          "Q38",
+          "Q40",
+          "Q42",
+          "Q43",
+          "Q44",
+          "Q45",
+          "Q09",
+          "Q11",
+          "Q13",
+          "Q49",
+          "Q51",
+          "Q53",
+          "Q55",
+          "Q56",
+          "Q57",
+          "Q15",
+          "Q17",
+          "Q19",
+          "Q61",
+          "Q63",
+          "Q65",
+          "Q67",
+          "Q69",
+          "Q73",
+          "Q74",
+          "Q75",
+          "Q76",
+          "Q22",
+          "Q24",
+          "Q26",
+          "Q78",
+          "Q80",
+          "Q82",
+          "Q87",
+          "Q88",
+          "Q89",
+          "Q90",
+          "Q28",
+          "Q30",
+          "Q92",
+          "Q94",
+          "Q96",
+          "Q97",
+          "Q98"
+        ],
+        "correctIds": [
+          "Q02",
+          "Q88"
+        ],
+        "answered": 2,
+        "elapsedSeconds": 600
+      }
+    ]
+  }
+}

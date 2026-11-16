@@ -16,7 +16,7 @@ async function filesIn(directory) {
   return files;
 }
 
-const bank = await buildBank();
+const bank = await buildBank({ check: true });
 console.log(`题库校验通过：${bank.questions.length} 题、五组案例、两套 50 题卷`);
 const files = await filesIn(root);
 let links = 0;

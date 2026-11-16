@@ -1,0 +1,4164 @@
+{
+  "schemaVersion": 1,
+  "id": "az-104",
+  "title": "AZ-104 原创中文练习",
+  "metadata": {
+    "studyGuideUrl": "https://learn.microsoft.com/en-us/credentials/certifications/resources/study-guides/az-104",
+    "skillsMeasuredDate": "2026-04-17",
+    "reviewedDate": "2026-11-16"
+  },
+  "domains": [
+    {
+      "id": "identity",
+      "label": "身份与治理",
+      "count": 24,
+      "weight": "20–25%",
+      "topics": "SSPR/写回、B2B、动态组、许可、管理组、资源组、角色定义、策略修复、资源移动、Advisor、ReadOnly 锁"
+    },
+    {
+      "id": "storage",
+      "label": "存储",
+      "count": 18,
+      "weight": "15–20%",
+      "topics": "AzCopy、SAS 撤销、CMK、密钥轮换、软删除、归档、对象复制、Files 快照与恢复"
+    },
+    {
+      "id": "compute",
+      "label": "计算资源",
+      "count": 24,
+      "weight": "20–25%",
+      "topics": "Bicep 参数/模块/what-if、增量属性、主机加密、磁盘、跨区迁移、可用性集、ACR、ACI"
+    },
+    {
+      "id": "network",
+      "label": "虚拟网络",
+      "count": 20,
+      "weight": "15–20%",
+      "topics": "地址计算、NAT、Bastion、ASG、公共/私有 DNS、LB、Network Watcher"
+    },
+    {
+      "id": "monitor",
+      "label": "监视与维护",
+      "count": 14,
+      "weight": "10–15%",
+      "topics": "KQL、平台/来宾采集、AMA/DCR、告警处理、指标聚合、保管库、保留策略"
+    }
+  ],
+  "questions": [
+    {
+      "id": "Q01",
+      "domainId": "identity",
+      "stem": "运维组只需管理 `rg-training` 中已有 VM 的启动、停止和大小调整，不需要管理其他资源组、网络或给别人分配角色。只在以下方案中选择，哪项最符合最小权限原则？假设没有其他角色、锁或拒绝规则。",
+      "options": [
+        {
+          "id": "A",
+          "text": "在订阅级授予 Owner。"
+        },
+        {
+          "id": "B",
+          "text": "在 `rg-training` 级授予 Virtual Machine Contributor。"
+        },
+        {
+          "id": "C",
+          "text": "在 `rg-training` 级授予 Reader。"
+        },
+        {
+          "id": "D",
+          "text": "在管理组级授予 Contributor。"
+        }
+      ],
+      "correct": [
+        "B"
+      ],
+      "explanation": "在资源组级分配 Virtual Machine Contributor，可限制管理范围并提供相应 VM 管理操作；该角色不授予 Azure RBAC 角色分配权限。这里讨论的是给定选项中的合适方案，不表示该角色只包含题目列出的三项操作。",
+      "optionExplanations": {
+        "A": "订阅级 Owner 的作用域和权限都超出需求，并能分配角色。",
+        "C": "Reader 不提供启动、停止、调整大小所需的写入和操作权限。",
+        "D": "管理组级 Contributor 会覆盖更大范围，也不是针对 VM 的权限集合。"
+      },
+      "references": [
+        {
+          "title": "VM 内置角色",
+          "url": "https://learn.microsoft.com/en-us/azure/role-based-access-control/built-in-roles/compute#virtual-machine-contributor"
+        },
+        {
+          "title": "RBAC 作用域",
+          "url": "https://learn.microsoft.com/en-us/azure/role-based-access-control/scope-overview"
+        }
+      ]
+    },
+    {
+      "id": "Q02",
+      "domainId": "identity",
+      "stem": "用户在订阅级拥有 Reader，在该订阅内的 `rg-lab` 级拥有 Contributor。没有锁、Azure Policy 限制或拒绝分配。下面哪项正确？",
+      "options": [
+        {
+          "id": "A",
+          "text": "Reader 会覆盖 Contributor，因此用户在所有地方都只能读取。"
+        },
+        {
+          "id": "B",
+          "text": "`rg-lab` 的 Contributor 会向上扩展为订阅级 Contributor。"
+        },
+        {
+          "id": "C",
+          "text": "两个角色发生冲突，用户对 `rg-lab` 没有权限。"
+        },
+        {
+          "id": "D",
+          "text": "用户可管理 `rg-lab` 中的资源，在订阅内其他资源组通常只有读取权限。"
+        }
+      ],
+      "correct": [
+        "D"
+      ],
+      "explanation": "Azure RBAC 允许通过多个角色获得权限，上级作用域的权限向下继承。资源组级 Contributor 在该组生效，不会向上扩大作用域；订阅级 Reader 也不构成写入权限的显式拒绝。",
+      "optionExplanations": {
+        "A": "Reader 的权限较少，不等于它会否决另一个角色授予的写入权限。",
+        "B": "子作用域授权不会反向扩展到整个订阅。",
+        "C": "题设没有拒绝分配等限制，不能把多角色视为互相抵消。"
+      },
+      "references": [
+        {
+          "title": "RBAC 作用域与继承",
+          "url": "https://learn.microsoft.com/en-us/azure/role-based-access-control/scope-overview"
+        }
+      ]
+    },
+    {
+      "id": "Q03",
+      "domainId": "identity",
+      "stem": "组织允许开发人员创建 VM，但要求相关作用域内新建的 VM 只能位于指定区域。要求在部署时阻止不合规 VM，也适用于拥有 Owner 角色的部署者；假设部署者不修改治理配置且没有豁免。应采用什么机制？",
+      "options": [
+        {
+          "id": "A",
+          "text": "分配检查 VM 位置、使用 Deny 效果的 Azure Policy。"
+        },
+        {
+          "id": "B",
+          "text": "给资源组添加 `AllowedRegion` 标签，等待 Azure 自动据此拒绝部署。"
+        },
+        {
+          "id": "C",
+          "text": "在 VM 网卡上配置 NSG。"
+        },
+        {
+          "id": "D",
+          "text": "将开发人员设为 Cost Management Reader。"
+        }
+      ],
+      "correct": [
+        "A"
+      ],
+      "explanation": "Azure Policy 可检查部署资源的位置，并用 Deny 阻止不合规部署。拥有部署权限不代表可以绕过仍有效的策略；题设也排除了豁免和修改策略的行为。",
+      "optionExplanations": {
+        "B": "普通标签只是元数据，不会自动成为区域准入规则。",
+        "C": "NSG 控制网络流量，不控制 VM 部署到哪个区域。",
+        "D": "成本读取角色既不能表达区域约束，也不能执行部署合规检查。"
+      },
+      "references": [
+        {
+          "title": "Azure Policy 概述",
+          "url": "https://learn.microsoft.com/en-us/azure/governance/policy/overview"
+        }
+      ]
+    },
+    {
+      "id": "Q04",
+      "domainId": "identity",
+      "stem": "资源组设置了 `CanNotDelete` 锁，组内 VM 继承该锁。用户是该资源组的 Owner，且不先移除锁。只考虑锁本身，哪种行为符合预期？",
+      "options": [
+        {
+          "id": "A",
+          "text": "Owner 可以直接删除 VM，角色会覆盖锁。"
+        },
+        {
+          "id": "B",
+          "text": "VM 的所有修改和读取都被阻止。"
+        },
+        {
+          "id": "C",
+          "text": "VM 删除会被阻止，但该锁本身不禁止调整 VM 大小等更新操作。"
+        },
+        {
+          "id": "D",
+          "text": "锁保证该组内所有 Blob 的数据内容都不能通过数据接口删除。"
+        }
+      ],
+      "correct": [
+        "C"
+      ],
+      "explanation": "`CanNotDelete` 阻止控制平面的删除操作，正常更新仍由相应权限与资源支持条件决定。Owner 具备管理锁的能力，不代表锁还存在时可以直接无视它。",
+      "optionExplanations": {
+        "A": "删除请求仍受锁约束，不能用 Owner 角色直接覆盖。",
+        "B": "`CanNotDelete` 不等于 `ReadOnly`，也不禁止读取。",
+        "D": "管理锁约束控制平面，不保证阻止通过 Blob 数据接口删除内容。"
+      },
+      "references": [
+        {
+          "title": "资源锁、继承及控制平面边界",
+          "url": "https://learn.microsoft.com/en-us/azure/azure-resource-manager/management/lock-resources"
+        }
+      ]
+    },
+    {
+      "id": "Q05",
+      "domainId": "identity",
+      "stem": "你给资源组添加了 `CostCenter=Learning` 标签，随后在其中新建一个支持标签的存储账户。没有标签策略、部署脚本或其他自动化。存储账户没有该标签。最准确的解释是什么？",
+      "options": [
+        {
+          "id": "A",
+          "text": "标签一定会自动继承，只是需要等待固定的 24 小时。"
+        },
+        {
+          "id": "B",
+          "text": "资源默认不继承资源组标签；如需自动应用，应另行配置标签策略或部署逻辑。"
+        },
+        {
+          "id": "C",
+          "text": "必须给存储账户开启地理冗余才能继承标签。"
+        },
+        {
+          "id": "D",
+          "text": "给创建者增加 Contributor 角色后，资源标签会自动同步。"
+        }
+      ],
+      "correct": [
+        "B"
+      ],
+      "explanation": "资源组标签不会天然复制到组内资源。需要自动应用时，应配置相应标签策略或部署逻辑；已有资源的修复也需要单独考虑。",
+      "optionExplanations": {
+        "A": "没有“固定等待 24 小时后自动继承”的默认机制。",
+        "C": "存储冗余与标签传播是不同职责。",
+        "D": "增加创建者角色不会自动建立标签同步机制。"
+      },
+      "references": [
+        {
+          "title": "标签继承规则",
+          "url": "https://learn.microsoft.com/en-us/azure/azure-resource-manager/management/tag-resources#inherit-tags"
+        }
+      ]
+    },
+    {
+      "id": "Q06",
+      "domainId": "identity",
+      "stem": "某员工只有 Azure 订阅级 Contributor，需要在 Microsoft Entra 租户内创建并管理普通用户。当前身份没有额外的目录管理授权。下列哪种额外角色直接对应这项职责？",
+      "options": [
+        {
+          "id": "A",
+          "text": "Azure Virtual Machine Contributor。"
+        },
+        {
+          "id": "B",
+          "text": "Azure Network Contributor。"
+        },
+        {
+          "id": "C",
+          "text": "Microsoft Entra Global Reader。"
+        },
+        {
+          "id": "D",
+          "text": "Microsoft Entra User Administrator。"
+        }
+      ],
+      "correct": [
+        "D"
+      ],
+      "explanation": "Microsoft Entra User Administrator 直接对应用户和组的管理职责。Azure 订阅中的资源管理权限与 Entra 目录管理角色分属不同授权体系。",
+      "optionExplanations": {
+        "A": "VM 管理角色不等于 Entra 用户管理角色。",
+        "B": "网络资源管理角色不授予目录用户创建权限。",
+        "C": "Global Reader 以读取为目的，不提供所需用户管理写入权限。"
+      },
+      "references": [
+        {
+          "title": "Microsoft Entra 内置角色",
+          "url": "https://learn.microsoft.com/en-us/entra/identity/role-based-access-control/permissions-reference#user-administrator"
+        }
+      ]
+    },
+    {
+      "id": "Q07",
+      "domainId": "identity",
+      "stem": "练习订阅设置了每月 100 美元预算，以及达到预算时发送邮件的通知。没有绑定自动化动作，也没有另设支出限制。已评估成本超过 100 美元时，哪项正确？",
+      "options": [
+        {
+          "id": "A",
+          "text": "预算可以触发通知，但不会仅因达到预算而自动停止资源或消费。"
+        },
+        {
+          "id": "B",
+          "text": "Azure 自动释放订阅内所有 VM。"
+        },
+        {
+          "id": "C",
+          "text": "所有超额用量都会被自动免单。"
+        },
+        {
+          "id": "D",
+          "text": "Azure 自动移除创建资源用户的 Contributor 角色。"
+        }
+      ],
+      "correct": [
+        "A"
+      ],
+      "explanation": "Cost Management 预算用于监测和通知，不是自动的消费硬上限。题设明确没有绑定可停止资源的自动化；预算判断还涉及成本数据与评估延迟，不能当作实时断路器。",
+      "optionExplanations": {
+        "B": "预算本身不会自动释放所有 VM。",
+        "C": "超出预算不代表用量免费，仍按实际计费方案计算。",
+        "D": "预算不会自动撤销用户角色。"
+      },
+      "references": [
+        {
+          "title": "创建与管理预算",
+          "url": "https://learn.microsoft.com/en-us/azure/cost-management-billing/costs/tutorial-acm-create-budgets"
+        }
+      ]
+    },
+    {
+      "id": "Q08",
+      "domainId": "storage",
+      "stem": "合作方需要通过 HTTPS 下载一个 Blob，有效期 30 分钟，不允许写入或删除。组织不允许向合作方分发存储账户密钥，也不开放匿名访问。签发方已有生成用户委派密钥及读取该 Blob 的权限。哪项最符合要求？",
+      "options": [
+        {
+          "id": "A",
+          "text": "把存储账户密钥发给合作方，并口头约定只用 30 分钟。"
+        },
+        {
+          "id": "B",
+          "text": "开启容器匿名读取，一个月后再关闭。"
+        },
+        {
+          "id": "C",
+          "text": "为该 Blob 签发仅含读取权限、30 分钟到期且仅允许 HTTPS 的用户委派 SAS。"
+        },
+        {
+          "id": "D",
+          "text": "签发包含读、写、删除权限且一天后到期的账户 SAS。"
+        }
+      ],
+      "correct": [
+        "C"
+      ],
+      "explanation": "用户委派 SAS 使用 Entra 凭据获取的委派密钥签名，可按 Blob、读取权限、到期时间和协议限制访问，符合题设的资源、权限和时间边界。SAS 本身仍需作为访问凭据妥善保护。",
+      "optionExplanations": {
+        "A": "分发账户密钥直接违反要求，口头约定也不能限制权限和时间。",
+        "B": "匿名访问违反题设，且开放范围与时长都过大。",
+        "D": "即使未直接交出账户密钥，读写删权限和一天有效期仍超出本题要求。"
+      },
+      "references": [
+        {
+          "title": "SAS 类型、权限与有效期",
+          "url": "https://learn.microsoft.com/en-us/azure/storage/common/storage-sas-overview"
+        }
+      ]
+    },
+    {
+      "id": "Q09",
+      "domainId": "storage",
+      "stem": "一个标准存储账户需要在主区域的单个可用区故障时继续提供服务，但没有跨区域灾备需求。区域及账户支持所选冗余类型。下面哪项直接满足“主区域跨区同步复制”，又不增加跨区域副本？",
+      "options": [
+        {
+          "id": "A",
+          "text": "LRS。"
+        },
+        {
+          "id": "B",
+          "text": "ZRS。"
+        },
+        {
+          "id": "C",
+          "text": "GRS。"
+        },
+        {
+          "id": "D",
+          "text": "GZRS。"
+        }
+      ],
+      "correct": [
+        "B"
+      ],
+      "explanation": "ZRS 在主区域多个可用区间同步复制，符合本题的区域内跨区要求，且不增加跨区域副本。",
+      "optionExplanations": {
+        "A": "LRS 不提供题设要求的主区域跨可用区同步复制。",
+        "C": "GRS 的主区域使用本地冗余，再异步复制到次区域，不是本题要求的主区跨区方案。",
+        "D": "GZRS 虽提供主区跨区复制，但还增加次区域副本，超出并违反“不增加跨区域副本”的条件。"
+      },
+      "references": [
+        {
+          "title": "Azure Storage 冗余",
+          "url": "https://learn.microsoft.com/en-us/azure/storage/common/storage-redundancy"
+        }
+      ]
+    },
+    {
+      "id": "Q10",
+      "domainId": "storage",
+      "stem": "标准 GPv2 账户中的块 Blob，要求在最后修改超过 45 天后从 Hot 自动转入 Cool，超过 400 天后按规则删除。没有不可变性策略等阻止条件，也不要求在阈值瞬间执行。应优先配置什么？",
+      "options": [
+        {
+          "id": "A",
+          "text": "存储账户防火墙。"
+        },
+        {
+          "id": "B",
+          "text": "资源组级 Reader 角色。"
+        },
+        {
+          "id": "C",
+          "text": "增加可用区数量。"
+        },
+        {
+          "id": "D",
+          "text": "Blob 生命周期管理策略，配置对应时间条件、层级转换和删除动作。"
+        }
+      ],
+      "correct": [
+        "D"
+      ],
+      "explanation": "生命周期策略可以按最后修改时间等条件，执行符合条件 Blob 的层级转换和删除。策略执行是后台过程，不保证阈值一到就立即处理，因此题设特意排除了瞬时执行要求。",
+      "optionExplanations": {
+        "A": "防火墙控制可访问来源，不执行按年龄转层或删除。",
+        "B": "Reader 是读取权限，不是数据生命周期任务。",
+        "C": "冗余策略不决定 Blob 的层级和保留期限。"
+      },
+      "references": [
+        {
+          "title": "Blob 生命周期管理",
+          "url": "https://learn.microsoft.com/en-us/azure/storage/blobs/lifecycle-management-overview"
+        }
+      ]
+    },
+    {
+      "id": "Q11",
+      "domainId": "storage",
+      "stem": "某账户事先启用了 Blob 版本控制。一个文件被误覆盖，确认旧版本仍存在且内容正确。现在需要让客户端通过原来的 Blob 名称再次读取旧内容。应选择什么操作？",
+      "options": [
+        {
+          "id": "A",
+          "text": "将所需旧版本复制为当前版本。"
+        },
+        {
+          "id": "B",
+          "text": "轮换存储账户密钥，内容会随密钥恢复。"
+        },
+        {
+          "id": "C",
+          "text": "修改容器标签，使系统重新计算旧内容。"
+        },
+        {
+          "id": "D",
+          "text": "把账户从 LRS 改为 ZRS，副本会自动回退到覆盖前。"
+        }
+      ],
+      "correct": [
+        "A"
+      ],
+      "explanation": "版本控制保留历史内容。将指定旧版本复制为当前版本，可使原 Blob 名称再次返回所需内容；不是去修改不可变的历史版本本身。",
+      "optionExplanations": {
+        "B": "密钥轮换改变访问凭据，不改变 Blob 内容。",
+        "C": "元数据标签不能重建被覆盖的数据。",
+        "D": "冗余副本通常复制当前变更，不会通过改冗余类型自动回退内容。"
+      },
+      "references": [
+        {
+          "title": "Blob 版本与恢复",
+          "url": "https://learn.microsoft.com/en-us/azure/storage/blobs/versioning-overview"
+        }
+      ]
+    },
+    {
+      "id": "Q12",
+      "domainId": "storage",
+      "stem": "应用通过 Microsoft Entra 身份和 Blob 数据接口读取某容器内容。网络连通，且应用只需读取；当前只有存储账户级 Reader，没有 SAS、账户密钥或其他数据权限。应补充哪个角色最合适？",
+      "options": [
+        {
+          "id": "A",
+          "text": "在订阅级授予 Owner。"
+        },
+        {
+          "id": "B",
+          "text": "再授予一次 Reader，两个 Reader 会合并为数据权限。"
+        },
+        {
+          "id": "C",
+          "text": "在目标容器级授予 Storage Blob Data Reader。"
+        },
+        {
+          "id": "D",
+          "text": "在资源组级授予 Network Contributor。"
+        }
+      ],
+      "correct": [
+        "C"
+      ],
+      "explanation": "Reader 提供管理平面读取，不自动授予通过 Entra 身份读取 Blob 数据的权限。在目标容器分配 Storage Blob Data Reader，符合只读及最小作用域需求。实际操作还需等待角色分配传播。",
+      "optionExplanations": {
+        "A": "订阅级 Owner 范围过大，也不能把管理权限与 Entra 数据权限直接画等号。",
+        "B": "相同 Reader 授权叠加不会变成另一个数据角色。",
+        "D": "Network Contributor 不提供 Blob 数据读取权限。"
+      },
+      "references": [
+        {
+          "title": "分配 Blob 数据访问角色",
+          "url": "https://learn.microsoft.com/en-us/azure/storage/blobs/assign-azure-role-data-access"
+        }
+      ]
+    },
+    {
+      "id": "Q13",
+      "domainId": "storage",
+      "stem": "经典 Azure Files SMB 共享已正确启用身份认证，客户端网络和身份验证正常。某用户已拥有共享级 Storage File Data SMB Share Reader，但目标目录的 Windows ACL 没有授予他读取权限，也没有可绕过 ACL 的特权角色。应优先修复什么？",
+      "options": [
+        {
+          "id": "A",
+          "text": "把账户升级为地理冗余，权限会同步修复。"
+        },
+        {
+          "id": "B",
+          "text": "重复分配同一个共享级 Reader，次数足够后就会生效。"
+        },
+        {
+          "id": "C",
+          "text": "把该用户设为 Blob Data Reader。"
+        },
+        {
+          "id": "D",
+          "text": "给用户或所属组配置必要的目录与文件 Windows ACL 权限。"
+        }
+      ],
+      "correct": [
+        "D"
+      ],
+      "explanation": "对题设中的普通 SMB 身份访问，需同时满足共享级授权和目录、文件级 Windows ACL。已有共享级 Reader 仅解决共享入口授权，不自动赋予每个目录的读取权限。",
+      "optionExplanations": {
+        "A": "冗余与文件目录授权无关。",
+        "B": "重复共享级角色不会补齐文件系统 ACL。",
+        "C": "Blob 数据角色用于另一类存储数据访问，不替代 SMB 目录权限。"
+      },
+      "references": [
+        {
+          "title": "Azure Files 授权与访问控制",
+          "url": "https://learn.microsoft.com/en-us/azure/storage/files/storage-files-authorization-overview"
+        }
+      ]
+    },
+    {
+      "id": "Q14",
+      "domainId": "compute",
+      "stem": "同一 Bicep 部署新建 NIC 和 VM，VM 定义通过 NIC 的符号名称引用 `labNic.id`。没有循环依赖，也不是只拼接资源 ID 字符串。对部署顺序的判断，哪项正确？",
+      "options": [
+        {
+          "id": "A",
+          "text": "文件中 VM 写在前面，就一定先创建 VM。"
+        },
+        {
+          "id": "B",
+          "text": "该资源引用会形成隐式依赖，通常无需再重复添加显式 `dependsOn`。"
+        },
+        {
+          "id": "C",
+          "text": "Bicep 只能用显式 `dependsOn` 表示依赖。"
+        },
+        {
+          "id": "D",
+          "text": "必须把 NIC 和 VM 拆成两次手工部署。"
+        }
+      ],
+      "correct": [
+        "B"
+      ],
+      "explanation": "在同一部署内通过符号名称引用另一个新资源，会建立隐式依赖；ARM 按依赖关系部署，不按文件书写先后决定顺序。已有隐式依赖时，无需重复写相同的 `dependsOn`。",
+      "optionExplanations": {
+        "A": "声明位置不是部署顺序保证。",
+        "C": "Bicep 支持隐式依赖，并非只能显式声明。",
+        "D": "该依赖可由部署引擎处理，不要求拆成手工步骤。"
+      },
+      "references": [
+        {
+          "title": "Bicep 资源依赖",
+          "url": "https://learn.microsoft.com/en-us/azure/azure-resource-manager/bicep/resource-dependencies"
+        }
+      ]
+    },
+    {
+      "id": "Q15",
+      "domainId": "compute",
+      "stem": "资源组已有 `vm-lab` 和一个独立存储账户。新 ARM 模板只描述 VM，没有描述该存储账户；管理员明确使用 Incremental 模式进行资源组部署，不包含删除脚本等其他动作。模板外的存储账户会怎样？",
+      "options": [
+        {
+          "id": "A",
+          "text": "保留，不会仅因模板未列出它而删除。"
+        },
+        {
+          "id": "B",
+          "text": "自动删除，因为未写进模板就是删除指令。"
+        },
+        {
+          "id": "C",
+          "text": "自动移动到新资源组。"
+        },
+        {
+          "id": "D",
+          "text": "自动变成 VM 的临时磁盘。"
+        }
+      ],
+      "correct": [
+        "A"
+      ],
+      "explanation": "Incremental 模式不会仅因独立资源未列入模板就删除它。注意此结论针对“模板外资源”，不意味着模板内资源被省略的属性都能保留；重新部署时某些属性可能重置为默认值。",
+      "optionExplanations": {
+        "B": "把 Incremental 与删除模板外资源的行为混淆了。",
+        "C": "模板未列资源不是资源迁移指令。",
+        "D": "部署模式不会自动改变资源类型或把账户变为临时盘。"
+      },
+      "references": [
+        {
+          "title": "ARM 部署模式及增量更新边界",
+          "url": "https://learn.microsoft.com/en-us/azure/azure-resource-manager/templates/deployment-modes"
+        }
+      ]
+    },
+    {
+      "id": "Q16",
+      "domainId": "compute",
+      "stem": "VM 从操作系统内部关机后，门户显示 `Stopped`，但并未释放分配。团队想停止该 VM 的实例计算计费，同时保留托管磁盘。哪项正确？",
+      "options": [
+        {
+          "id": "A",
+          "text": "什么都不做，操作系统关机必然等于释放分配。"
+        },
+        {
+          "id": "B",
+          "text": "删除所有托管磁盘，再启动 VM。"
+        },
+        {
+          "id": "C",
+          "text": "仅将 VM 的标签改为 `Stopped=true`。"
+        },
+        {
+          "id": "D",
+          "text": "对 VM 执行释放分配，并确认 `Stopped (Deallocated)`；磁盘等保留资源仍可能收费。"
+        }
+      ],
+      "correct": [
+        "D"
+      ],
+      "explanation": "`Stopped` 仍可能保留宿主分配并继续实例计费；释放分配后才停止该实例计算用量计费。保留的托管磁盘等资源仍按各自计费规则产生费用。",
+      "optionExplanations": {
+        "A": "来宾操作系统关机不保证释放 Azure 计算资源分配。",
+        "B": "删除磁盘违反保留磁盘的要求，还会破坏数据。",
+        "C": "标签不改变 VM 的电源或分配状态。"
+      },
+      "references": [
+        {
+          "title": "VM 状态与计费",
+          "url": "https://learn.microsoft.com/en-us/azure/virtual-machines/states-billing"
+        }
+      ]
+    },
+    {
+      "id": "Q17",
+      "domainId": "compute",
+      "stem": "某区域支持三个可用区。应用已有负载均衡、无状态实例以及满足要求的数据层，现在要部署三台 VM，降低单个可用区故障对整个应用计算层的影响。哪种布局最符合要求？",
+      "options": [
+        {
+          "id": "A",
+          "text": "三台 VM 全放进同一可用区，使用三个不同标签。"
+        },
+        {
+          "id": "B",
+          "text": "只部署一台更大的 VM。"
+        },
+        {
+          "id": "C",
+          "text": "把三台 VM 分布到该区域三个不同可用区。"
+        },
+        {
+          "id": "D",
+          "text": "三台 VM 放入同一个可用性集，就等同于跨三个可用区。"
+        }
+      ],
+      "correct": [
+        "C"
+      ],
+      "explanation": "跨可用区部署可使计算实例避开单区故障的共同影响。题设已具备分流、无状态与合适的数据层，不能把这一结论外推为任意应用只要跨区放 VM 就完整实现高可用。",
+      "optionExplanations": {
+        "A": "标签不同不会改变三台 VM 同区故障的风险。",
+        "B": "更大单机仍是单一计算故障点。",
+        "D": "可用性集用于故障域、更新域分散，不等同于跨可用区布局。"
+      },
+      "references": [
+        {
+          "title": "VM 可用性选项",
+          "url": "https://learn.microsoft.com/en-us/azure/virtual-machines/availability"
+        }
+      ]
+    },
+    {
+      "id": "Q18",
+      "domainId": "compute",
+      "stem": "一个 VM 规模集需要在 CPU 持续超过阈值时自动增加实例，实例数必须保持在 2–6 之间，不能依赖人工值守。哪项直接符合要求？",
+      "options": [
+        {
+          "id": "A",
+          "text": "为规模集配置基于 CPU 指标的 Autoscale 规则，并设置最小、默认和最大实例数。"
+        },
+        {
+          "id": "B",
+          "text": "只发 CPU 告警邮件，等管理员手动扩容。"
+        },
+        {
+          "id": "C",
+          "text": "只修改 VM 名称中的数字。"
+        },
+        {
+          "id": "D",
+          "text": "只升级一台实例的磁盘，不配置实例数规则。"
+        }
+      ],
+      "correct": [
+        "A"
+      ],
+      "explanation": "Autoscale 可根据 CPU 指标触发实例数调整，并通过配置限制容量范围；还应合理设置评估窗口、冷却时间和缩容规则，避免频繁震荡。题设没有要求只靠邮件通知。",
+      "optionExplanations": {
+        "B": "只告警再人工处理，不满足自动增加实例的要求。",
+        "C": "实例命名与容量控制无关。",
+        "D": "磁盘升级不等于横向增加规模集实例。"
+      },
+      "references": [
+        {
+          "title": "VM 规模集自动缩放",
+          "url": "https://learn.microsoft.com/en-us/azure/virtual-machine-scale-sets/virtual-machine-scale-sets-autoscale-overview"
+        }
+      ]
+    },
+    {
+      "id": "Q19",
+      "domainId": "compute",
+      "stem": "团队已有一个容器镜像，要在 Azure 上直接运行一次独立批处理任务。不需要 Kubernetes API 或编排集群，也不想管理宿主 VM。仅在以下选项中选择，应优先考虑哪个？",
+      "options": [
+        {
+          "id": "A",
+          "text": "自建 VM，并由团队安装 Docker、维护操作系统。"
+        },
+        {
+          "id": "B",
+          "text": "Azure Container Instances（ACI）。"
+        },
+        {
+          "id": "C",
+          "text": "只把镜像上传到 Azure Container Registry，不创建运行实例。"
+        },
+        {
+          "id": "D",
+          "text": "为这一次任务搭建并维护一个自管 Kubernetes 集群。"
+        }
+      ],
+      "correct": [
+        "B"
+      ],
+      "explanation": "ACI 可以直接运行容器，而无需维护宿主 VM 或采用更高层的编排集群，符合给定选项与这项独立任务的约束。真实选型若增加定时、重试或工作流要求，还需重新比较服务。",
+      "optionExplanations": {
+        "A": "团队需管理 VM 与操作系统，违反题设。",
+        "C": "ACR 保存和分发镜像，不会仅因上传就运行批处理任务。",
+        "D": "自管集群增加题设明确不需要的维护责任。"
+      },
+      "references": [
+        {
+          "title": "ACI 概述",
+          "url": "https://learn.microsoft.com/en-us/azure/container-instances/container-instances-overview"
+        }
+      ]
+    },
+    {
+      "id": "Q20",
+      "domainId": "compute",
+      "stem": "App Service 已有 production 与 staging 槽位，两个槽位使用同名、不同值的数据库连接字符串。要求交换应用版本后，production 仍保留生产数据库连接值，staging 保留测试连接值。应如何配置？",
+      "options": [
+        {
+          "id": "A",
+          "text": "只在连接字符串名称里加上 `Prod`，系统就会自动识别环境。"
+        },
+        {
+          "id": "B",
+          "text": "每次交换前删除 production 的连接字符串。"
+        },
+        {
+          "id": "C",
+          "text": "将该连接字符串标记为槽位专用设置（Deployment slot setting），并正确配置各槽位的值。"
+        },
+        {
+          "id": "D",
+          "text": "给 staging 加资源锁，锁会自动把连接字符串固定在生产环境。"
+        }
+      ],
+      "correct": [
+        "C"
+      ],
+      "explanation": "把连接字符串标记为槽位专用设置，可让其在交换完成后留在所属槽位，而应用版本按交换流程变化。应在相关槽位正确设置各自的连接值。",
+      "optionExplanations": {
+        "A": "名称带 `Prod` 不等于已配置槽位专用属性。",
+        "B": "删除配置会影响连接，且不是保留生产配置的机制。",
+        "D": "资源锁不负责把配置值绑定到指定部署槽位。"
+      },
+      "references": [
+        {
+          "title": "App Service 槽位交换与专用设置",
+          "url": "https://learn.microsoft.com/en-us/azure/app-service/deploy-staging-slots"
+        }
+      ]
+    },
+    {
+      "id": "Q21",
+      "domainId": "network",
+      "stem": "某子网只关联一个 NSG，网卡没有另加 NSG。入站规则：优先级 100 允许来源 `10.20.0.0/16` 访问 TCP 443；优先级 200 拒绝全部入站。没有其他过滤，应用监听正常。一条来自 `10.20.8.10` 的新 TCP 443 连接如何处理？",
+      "options": [
+        {
+          "id": "A",
+          "text": "拒绝，因为 Deny 总是覆盖 Allow，与优先级无关。"
+        },
+        {
+          "id": "B",
+          "text": "拒绝，因为 200 比 100 大，优先级更高。"
+        },
+        {
+          "id": "C",
+          "text": "两条规则同时执行，随机选择结果。"
+        },
+        {
+          "id": "D",
+          "text": "允许，先匹配优先级 100 的允许规则。"
+        }
+      ],
+      "correct": [
+        "D"
+      ],
+      "explanation": "NSG 规则按优先级数字从小到大匹配，命中即停止该 NSG 内后续规则评估。该新连接满足优先级 100 的来源与端口条件。",
+      "optionExplanations": {
+        "A": "同一 NSG 内不是不分顺序地让 Deny 永远优先。",
+        "B": "数字越小，规则优先级越高。",
+        "C": "这是有序匹配，不是随机决策。"
+      },
+      "references": [
+        {
+          "title": "NSG 规则与优先级",
+          "url": "https://learn.microsoft.com/en-us/azure/virtual-network/network-security-groups-overview"
+        }
+      ]
+    },
+    {
+      "id": "Q22",
+      "domainId": "network",
+      "stem": "子网 NSG 明确允许某来源访问 TCP 443；目标 VM 网卡上的 NSG 明确拒绝同一新连接。没有 Azure Virtual Network Manager 安全管理规则等其他机制。入站连接结果是什么？",
+      "options": [
+        {
+          "id": "A",
+          "text": "只看子网 NSG，因此允许。"
+        },
+        {
+          "id": "B",
+          "text": "拒绝；流量需要同时通过子网和网卡的 NSG。"
+        },
+        {
+          "id": "C",
+          "text": "只比较两个 NSG 的创建时间，较新的覆盖较旧的。"
+        },
+        {
+          "id": "D",
+          "text": "把两个 NSG 的规则数量相加，规则多的一方获胜。"
+        }
+      ],
+      "correct": [
+        "B"
+      ],
+      "explanation": "子网与 NIC 同时关联 NSG 时，需要分别通过两处检查；子网放行不会绕过 NIC 上的拒绝。不要把不同 NSG 的优先级合并排序成一张规则表。",
+      "optionExplanations": {
+        "A": "忽略了网卡 NSG 的独立过滤。",
+        "C": "NSG 创建时间不是流量决策依据。",
+        "D": "规则条数不会决定哪个 NSG 覆盖另一个。"
+      },
+      "references": [
+        {
+          "title": "排查子网与网卡 NSG 阻断",
+          "url": "https://learn.microsoft.com/en-us/troubleshoot/azure/virtual-network/virtual-network-troubleshoot-nsg-blocking-traffic"
+        }
+      ]
+    },
+    {
+      "id": "Q23",
+      "domainId": "network",
+      "stem": "三个地址空间不重叠的 VNet：A 与 B 对等互连，B 与 C 对等互连，均已连接。没有路由设备、网关或其他中转机制。管理员希望 A 与 C 直接通过对等互连通信，应如何处理？",
+      "options": [
+        {
+          "id": "A",
+          "text": "再建立 A 与 C 的直接对等互连，并满足相应流量规则。"
+        },
+        {
+          "id": "B",
+          "text": "无需处理，VNet 对等互连默认具有传递性。"
+        },
+        {
+          "id": "C",
+          "text": "只给 B 增加 `Hub=true` 标签。"
+        },
+        {
+          "id": "D",
+          "text": "在 A 给 C 分配 Azure Reader 角色即可创建数据通路。"
+        }
+      ],
+      "correct": [
+        "A"
+      ],
+      "explanation": "VNet 对等互连本身没有传递性。没有额外中转路由时，A–B 和 B–C 的存在不自动建立 A–C 的直接通路；本题可通过新增 A–C 对等互连解决。",
+      "optionExplanations": {
+        "B": "错把对等互连当成可自动中转的路由设备。",
+        "C": "`Hub=true` 是普通元数据，不启用转发功能。",
+        "D": "管理平面 Reader 角色不会建立 VNet 数据通路。"
+      },
+      "references": [
+        {
+          "title": "VNet 对等互连 FAQ",
+          "url": "https://learn.microsoft.com/en-us/azure/virtual-network/virtual-networks-faq"
+        }
+      ]
+    },
+    {
+      "id": "Q24",
+      "domainId": "network",
+      "stem": "存储账户的 Blob 专用终结点已审批，客户端到该私有 IP 的路径与权限正常，账户关闭了公共网络访问。但客户端解析通常使用的 Blob 域名时仍得到公共 IP，且没有正确配置私有 DNS。应优先做什么？",
+      "options": [
+        {
+          "id": "A",
+          "text": "重新分配一次 Blob 数据读取角色，DNS 记录会自动修复。"
+        },
+        {
+          "id": "B",
+          "text": "给客户端开启任意互联网入站端口。"
+        },
+        {
+          "id": "C",
+          "text": "配置对应的 Private DNS 区域、记录及 VNet 链接，或修复自定义 DNS 的解析链，使原 Blob 域名解析到专用终结点私有 IP。"
+        },
+        {
+          "id": "D",
+          "text": "在资源组上增加标签，等待域名改变。"
+        }
+      ],
+      "correct": [
+        "C"
+      ],
+      "explanation": "专用终结点访问依赖正确的名称解析。应让通常使用的 Blob 服务域名从该客户端解析为私有 IP；对应 Blob 私有 DNS 区域通常为 `privatelink.blob.core.windows.net`。自定义 DNS 还需正确转发或记录配置。",
+      "optionExplanations": {
+        "A": "RBAC 数据权限不能修复域名解析，且题设权限已满足。",
+        "B": "互联网入站放行不解决客户端解析到错误目的地址的问题。",
+        "D": "普通标签不会修改 DNS。"
+      },
+      "references": [
+        {
+          "title": "Storage 专用终结点与 DNS",
+          "url": "https://learn.microsoft.com/en-us/azure/storage/common/storage-private-endpoints"
+        }
+      ]
+    },
+    {
+      "id": "Q25",
+      "domainId": "network",
+      "stem": "某子网的有效路由中有两条可用的用户定义路由：`10.88.0.0/16 → NVA 10.50.0.4`、`10.88.6.0/24 → NVA 10.50.0.5`。对于目标 `10.88.6.23`，没有其他更具体或特殊优先的路由。Azure 会选择什么？",
+      "options": [
+        {
+          "id": "A",
+          "text": "NVA `10.50.0.4`，因为 `/16` 覆盖地址更多。"
+        },
+        {
+          "id": "B",
+          "text": "NVA `10.50.0.5`，因为 `/24` 是更长的匹配前缀。"
+        },
+        {
+          "id": "C",
+          "text": "在两条下一跳之间自动轮询。"
+        },
+        {
+          "id": "D",
+          "text": "一律忽略用户定义路由，改走互联网默认路由。"
+        }
+      ],
+      "correct": [
+        "B"
+      ],
+      "explanation": "对两个普通、同类且无特殊优先关系的匹配路由，最长前缀匹配优先；目标位于 `10.88.6.0/24` 内，所以采用该路由指定的下一跳。",
+      "optionExplanations": {
+        "A": "覆盖范围更大的 `/16` 不如 `/24` 精确。",
+        "C": "这不是在不同前缀路由之间自动做负载均衡。",
+        "D": "已有符合题设的具体路由，不会直接忽略它们而选默认路由。"
+      },
+      "references": [
+        {
+          "title": "Azure 路由选择",
+          "url": "https://learn.microsoft.com/en-us/azure/virtual-network/virtual-networks-udr-overview"
+        }
+      ]
+    },
+    {
+      "id": "Q26",
+      "domainId": "network",
+      "stem": "一个 IPv4 Standard Load Balancer 的 TCP 健康探测端口为 9000。后端监听与本机防火墙正常，客户端应用流量已被允许；但 NSG 的优先级 200 自定义规则阻止了健康探测，默认允许规则因优先级较低未生效。要求只开放必要探测流量，应如何修复？",
+      "options": [
+        {
+          "id": "A",
+          "text": "仅允许 Internet 来源访问应用端口 443。"
+        },
+        {
+          "id": "B",
+          "text": "给 VM 开放全部来源、全部端口，作为长期方案。"
+        },
+        {
+          "id": "C",
+          "text": "把 TCP 9000 探测改成一个后端并未监听的端口。"
+        },
+        {
+          "id": "D",
+          "text": "添加更高优先级的入站允许规则，例如优先级 100，来源为 `AzureLoadBalancer` 服务标签，目标为探测端口 TCP 9000。"
+        }
+      ],
+      "correct": [
+        "D"
+      ],
+      "explanation": "IPv4 健康探测来源由 `AzureLoadBalancer` 服务标签表达。更高优先级、仅开放探测端口的规则可以在自定义拒绝前放行所需流量。真实排障还需检查各处 NSG、本机防火墙和探测监听，本题已限定故障点。",
+      "optionExplanations": {
+        "A": "Internet 来源及应用 443 端口均未覆盖所需探测条件。",
+        "B": "放开所有流量超出“只开放必要探测”的要求。",
+        "C": "没有监听的目标端口仍无法成功响应探测。"
+      },
+      "references": [
+        {
+          "title": "Load Balancer 健康探测来源与防火墙要求",
+          "url": "https://learn.microsoft.com/en-us/azure/load-balancer/load-balancer-custom-probe-overview"
+        }
+      ]
+    },
+    {
+      "id": "Q27",
+      "domainId": "monitor",
+      "stem": "某 PaaS 资源支持将资源日志发送到 Log Analytics，目标工作区已存在。你要采集该资源支持的某日志类别，并在工作区查询后续数据；目前没有配置采集规则。应首先做什么？",
+      "options": [
+        {
+          "id": "A",
+          "text": "为该资源创建诊断设置，选择相应资源日志类别并发送到目标 Log Analytics 工作区。"
+        },
+        {
+          "id": "B",
+          "text": "只查看订阅活动日志，假设它包含全部数据平面资源日志。"
+        },
+        {
+          "id": "C",
+          "text": "创建成本预算，预算会自动把业务日志写入工作区。"
+        },
+        {
+          "id": "D",
+          "text": "给本地笔记本安装 VM 代理，所有 PaaS 日志就会自动收集。"
+        }
+      ],
+      "correct": [
+        "A"
+      ],
+      "explanation": "对题设中支持诊断设置的资源，可选择资源日志类别及 Log Analytics 目标。资源日志并非全部默认收集到工作区；配置之后还需实际产生日志并考虑摄取延迟。",
+      "optionExplanations": {
+        "B": "活动日志与资源日志职责不同，不能假设前者包含全部数据平面信息。",
+        "C": "成本预算不负责采集业务或资源日志。",
+        "D": "本地笔记本的代理不会自动采集所有 PaaS 资源日志。"
+      },
+      "references": [
+        {
+          "title": "Azure Monitor 诊断设置",
+          "url": "https://learn.microsoft.com/en-us/azure/azure-monitor/data-collection/diagnostic-settings"
+        }
+      ]
+    },
+    {
+      "id": "Q28",
+      "domainId": "monitor",
+      "stem": "三个 Azure Monitor 告警规则已经能正确判断异常。它们都需要给同一组人发邮件，并调用同一个运维 Webhook；团队希望集中维护接收人与动作配置。应选择什么？",
+      "options": [
+        {
+          "id": "A",
+          "text": "每次告警都由管理员手动复制邮件。"
+        },
+        {
+          "id": "B",
+          "text": "只在资源标签中保存邮箱，告警会自动识别并发送。"
+        },
+        {
+          "id": "C",
+          "text": "创建一个包含邮件与 Webhook 动作的 Action Group，让三个规则共同引用它。"
+        },
+        {
+          "id": "D",
+          "text": "删除三个规则，改为查看费用账单。"
+        }
+      ],
+      "correct": [
+        "C"
+      ],
+      "explanation": "Action Group 封装接收人与动作配置，可以由多个告警规则复用。规则负责判断异常，操作组负责定义对应通知和自动动作。",
+      "optionExplanations": {
+        "A": "不满足集中维护与自动触发的目标。",
+        "B": "普通资源标签不会自动变成告警接收人。",
+        "D": "费用账单不能替代已经定义的异常告警及通知动作。"
+      },
+      "references": [
+        {
+          "title": "Action Groups 与复用",
+          "url": "https://learn.microsoft.com/en-us/azure/azure-monitor/alerts/action-groups"
+        }
+      ]
+    },
+    {
+      "id": "Q29",
+      "domainId": "monitor",
+      "stem": "某 Azure VM 已有可用备份恢复点，并满足“创建新 VM”恢复方式的支持条件。团队要验证某恢复点的数据能启动应用，且不能替换、停止或删除现有生产 VM。恢复所需区域资源可用，哪项最符合要求？",
+      "options": [
+        {
+          "id": "A",
+          "text": "对生产 VM 直接执行 Replace existing disks。"
+        },
+        {
+          "id": "B",
+          "text": "删除生产 VM 后再开始恢复，以免产生两台 VM。"
+        },
+        {
+          "id": "C",
+          "text": "只检查备份策略名称中是否含有 `Daily`，据此认定已验证恢复。"
+        },
+        {
+          "id": "D",
+          "text": "从恢复点在支持的同一区域创建新 VM，接入与生产隔离的测试网络，再检查应用及数据。"
+        }
+      ],
+      "correct": [
+        "D"
+      ],
+      "explanation": "使用支持的恢复方式创建独立 VM，并隔离测试网络，可以检查恢复点的应用和数据，同时保留现有生产 VM。恢复点存在与完成恢复验证是两回事；同名、同 IP 等冲突也需要通过隔离避免。",
+      "optionExplanations": {
+        "A": "替换现有生产盘违反“不替换现有生产 VM”的约束。",
+        "B": "删除生产 VM 明确违反题设，也不是独立恢复验证的前提。",
+        "C": "策略名称不证明恢复点可用，更不证明应用能恢复。"
+      },
+      "references": [
+        {
+          "title": "Azure VM 备份恢复选项",
+          "url": "https://learn.microsoft.com/en-us/azure/backup/backup-azure-arm-restore-vms"
+        }
+      ]
+    },
+    {
+      "id": "Q30",
+      "domainId": "monitor",
+      "stem": "两区域间的 Azure Site Recovery 复制已配置并健康。团队想验证目标区域能否拉起复制的 VM，同时继续保持生产 VM 运行，不执行正式切换。应选择什么？",
+      "options": [
+        {
+          "id": "A",
+          "text": "直接执行正式故障转移，并立即把生产 DNS 指向目标区域。"
+        },
+        {
+          "id": "B",
+          "text": "在非生产测试网络执行 Test failover，验证后清理测试故障转移资源。"
+        },
+        {
+          "id": "C",
+          "text": "停止复制并删除源 VM，用以证明灾难恢复能力。"
+        },
+        {
+          "id": "D",
+          "text": "只设置成本预算，不执行恢复演练。"
+        }
+      ],
+      "correct": [
+        "B"
+      ],
+      "explanation": "Site Recovery 的 Test failover 用于恢复演练；在非生产网络中检查目标 VM，可验证恢复流程而不进行正式生产切换。结束后清理测试故障转移资源，保留演练观察记录。",
+      "optionExplanations": {
+        "A": "正式故障转移与生产 DNS 切换超出本次演练目标。",
+        "C": "停止复制并删除源 VM 会破坏生产与保护状态。",
+        "D": "预算不能证明复制的 VM 能在目标区域运行。"
+      },
+      "references": [
+        {
+          "title": "Azure Site Recovery 灾备演练",
+          "url": "https://learn.microsoft.com/en-us/azure/site-recovery/azure-to-azure-tutorial-dr-drill"
+        }
+      ]
+    },
+    {
+      "id": "Q31",
+      "domainId": "identity",
+      "stem": "租户已为一组有资格的普通云用户启用 SSPR，要求重置时验证两种方法。小周属于该组，但只注册了一种可用于 SSPR 的方法。应优先补齐什么？",
+      "options": [
+        {
+          "id": "A",
+          "text": "在订阅级给小周 Owner"
+        },
+        {
+          "id": "B",
+          "text": "让小周注册足够数量且被策略允许的 SSPR 验证方法"
+        },
+        {
+          "id": "C",
+          "text": "给小周的 VM 加标签"
+        },
+        {
+          "id": "D",
+          "text": "把资源组移动到其他区域"
+        }
+      ],
+      "correct": [
+        "B"
+      ],
+      "explanation": "启用 SSPR 和完成用户验证方法注册是两个条件。用户需满足当前重置策略要求，不能用 Azure 资源角色替代身份验证。",
+      "optionExplanations": {
+        "A": "资源管理权限不代替 SSPR 验证方法。",
+        "B": "补齐策略所要求的方法才能完成对应验证。",
+        "C": "VM 标签不参与密码重置验证。",
+        "D": "资源部署区域不解决用户注册缺口。"
+      },
+      "references": [
+        {
+          "title": "SSPR 工作机制",
+          "url": "https://learn.microsoft.com/en-us/entra/identity/authentication/concept-sspr-howitworks"
+        }
+      ]
+    },
+    {
+      "id": "Q32",
+      "domainId": "identity",
+      "stem": "企业使用本地 AD DS 同步身份，要求用户在云端自助重置密码后，新密码也能用于本地登录。相关许可已具备。除了云端 SSPR，还需重点配置哪项？",
+      "options": [
+        {
+          "id": "A",
+          "text": "只启用本地到云端的密码哈希同步"
+        },
+        {
+          "id": "B",
+          "text": "只启用单点登录，而不配置密码写回"
+        },
+        {
+          "id": "C",
+          "text": "只让用户完成 MFA 注册"
+        },
+        {
+          "id": "D",
+          "text": "受支持的密码写回及其连接、权限前提"
+        }
+      ],
+      "correct": [
+        "D"
+      ],
+      "explanation": "混合身份场景需要受支持的密码写回，将云端密码变更写回本地目录；仅启用云端界面不能保证本地密码同步更新。",
+      "optionExplanations": {
+        "A": "单向密码同步不等于云端重置向本地写回。",
+        "B": "单点登录与密码写回处理不同问题。",
+        "C": "MFA 注册不配置本地目录密码更新。",
+        "D": "密码写回直接满足云端重置影响本地密码的目标。"
+      },
+      "references": [
+        {
+          "title": "SSPR 密码写回",
+          "url": "https://learn.microsoft.com/en-us/entra/identity/authentication/concept-sspr-writeback"
+        }
+      ]
+    },
+    {
+      "id": "Q33",
+      "domainId": "identity",
+      "stem": "外部顾问已有自己公司的账号。你希望他以原身份访问本租户指定应用，而不是领取一个由本公司维护密码的新内部账号。协作策略允许邀请。应采用什么方式？",
+      "options": [
+        {
+          "id": "A",
+          "text": "邀请为 Microsoft Entra B2B 协作来宾，再授予必要访问"
+        },
+        {
+          "id": "B",
+          "text": "在本租户新建普通内部用户，由本公司维护其新密码"
+        },
+        {
+          "id": "C",
+          "text": "仅在 VM 中创建同名本地账号"
+        },
+        {
+          "id": "D",
+          "text": "只把一个现有内部用户的显示名称改为顾问邮箱"
+        }
+      ],
+      "correct": [
+        "A"
+      ],
+      "explanation": "B2B 协作可在本租户建立来宾对象，让外部用户使用其支持的现有身份参与协作；接受邀请并不自动赋予所有应用或 Azure 资源权限。",
+      "optionExplanations": {
+        "A": "身份协作和后续授权分别配置，满足原身份协作需求。",
+        "B": "额外新建内部账号与密码不符合复用原身份的约束。",
+        "C": "VM 本地身份不能替代租户应用外部协作。",
+        "D": "改显示名称不把内部用户变成原外部身份。"
+      },
+      "references": [
+        {
+          "title": "B2B 协作来宾",
+          "url": "https://learn.microsoft.com/en-us/entra/external-id/add-users-administrator"
+        }
+      ]
+    },
+    {
+      "id": "Q34",
+      "domainId": "identity",
+      "stem": "已具备动态组所需许可。用户组希望自动包含 department 为 Finance 的用户，部门变动后也自动调整成员。下面哪项正确？",
+      "options": [
+        {
+          "id": "A",
+          "text": "建立 Assigned 组后永久手工维护即可自动跟随属性"
+        },
+        {
+          "id": "B",
+          "text": "只把组名改为 Dynamic-Finance"
+        },
+        {
+          "id": "C",
+          "text": "建立动态用户组，使用受支持的部门属性规则，并等待规则处理"
+        },
+        {
+          "id": "D",
+          "text": "动态组成员可随意手工增删且不受规则影响"
+        }
+      ],
+      "correct": [
+        "C"
+      ],
+      "explanation": "动态成员资格根据规则和身份属性计算。属性变化触发重新评估，处理不保证瞬时；不能把手工增删当作动态组的覆盖机制。",
+      "optionExplanations": {
+        "A": "静态成员资格不会自动依据部门属性变化。",
+        "B": "命名不改变组的成员资格类型。",
+        "C": "规则和属性共同决定动态成员资格。",
+        "D": "动态组不能直接手工增删成员，需调整规则或属性。"
+      },
+      "references": [
+        {
+          "title": "动态组规则",
+          "url": "https://learn.microsoft.com/en-us/entra/identity/users/groups-dynamic-membership"
+        }
+      ]
+    },
+    {
+      "id": "Q35",
+      "domainId": "identity",
+      "stem": "组织希望一个安全组的直接用户成员自动获得同一产品许可，新成员加入后也自动处理。许可数量及资格均满足。应配置哪项？",
+      "options": [
+        {
+          "id": "A",
+          "text": "给组一个 Azure Reader 角色"
+        },
+        {
+          "id": "B",
+          "text": "为该组分配产品许可并检查成员的许可处理结果"
+        },
+        {
+          "id": "C",
+          "text": "只给组写 ProductLicense 标签"
+        },
+        {
+          "id": "D",
+          "text": "给组所在资源组加删除锁"
+        }
+      ],
+      "correct": [
+        "B"
+      ],
+      "explanation": "基于组的许可分配把许可应用到用户成员，仍需检查后台处理和错误状态。Azure RBAC 角色与产品使用许可不是同一类授权。",
+      "optionExplanations": {
+        "A": "Reader 是 Azure 资源读取权限，不是产品许可。",
+        "B": "组许可分配符合成员自动处理目标。",
+        "C": "标签不会分配产品许可。",
+        "D": "Entra 组不通过资源组锁获得产品许可。"
+      },
+      "references": [
+        {
+          "title": "组许可分配",
+          "url": "https://learn.microsoft.com/en-us/entra/identity/users/licensing-admin-center"
+        }
+      ]
+    },
+    {
+      "id": "Q36",
+      "domainId": "identity",
+      "stem": "组许可分配中部分用户报错，明确错误为 Not enough licenses，用户位置等其他前提均正常。已有未使用的直接许可可以回收。应优先如何处理？",
+      "options": [
+        {
+          "id": "A",
+          "text": "反复触发重新处理，不增加任何可用许可"
+        },
+        {
+          "id": "B",
+          "text": "只修改用户 Usage location，尽管已确认位置没有问题"
+        },
+        {
+          "id": "C",
+          "text": "给用户订阅级 Contributor"
+        },
+        {
+          "id": "D",
+          "text": "释放合适的闲置许可或补足许可容量，再重处理并检查结果"
+        }
+      ],
+      "correct": [
+        "D"
+      ],
+      "explanation": "错误明确指向可分配许可不足，应先解决容量，再检查重新处理结果；重复提交不能凭空增加许可。",
+      "optionExplanations": {
+        "A": "重试无法凭空产生可分配许可。",
+        "B": "修复正常属性不能消除明确的许可库存不足。",
+        "C": "Azure 资源角色不增加产品许可。",
+        "D": "消除错误对应的容量问题，并核实结果。"
+      },
+      "references": [
+        {
+          "title": "组许可错误处理",
+          "url": "https://learn.microsoft.com/en-us/entra/identity/users/licensing-admin-center"
+        }
+      ]
+    },
+    {
+      "id": "Q37",
+      "domainId": "identity",
+      "stem": "同一 Entra 租户下十个订阅需要继承相同的区域限制，后续加入该层级的订阅也应受约束。没有排除项或豁免。应优先在哪个层级统一分配策略？",
+      "options": [
+        {
+          "id": "A",
+          "text": "包含这些订阅的管理组"
+        },
+        {
+          "id": "B",
+          "text": "只在其中一个订阅分配相同策略"
+        },
+        {
+          "id": "C",
+          "text": "只在某订阅内的一个资源组分配策略"
+        },
+        {
+          "id": "D",
+          "text": "给所有订阅加同名标签，不分配任何策略"
+        }
+      ],
+      "correct": [
+        "A"
+      ],
+      "explanation": "管理组位于订阅上层，可向下传播治理条件；这比在互不相关的资源上做独立标记更符合层级治理要求。",
+      "optionExplanations": {
+        "A": "管理组作用域可覆盖其后代订阅。",
+        "B": "单个订阅分配不覆盖其他平级订阅。",
+        "C": "资源组分配不能向上约束多个订阅。",
+        "D": "标签本身不产生统一策略继承。"
+      },
+      "references": [
+        {
+          "title": "管理组与继承",
+          "url": "https://learn.microsoft.com/en-us/azure/governance/management-groups/overview"
+        }
+      ]
+    },
+    {
+      "id": "Q38",
+      "domainId": "identity",
+      "stem": "同一应用的一组资源预计一起部署、授权和退役，其中资源允许位于不同 Azure 区域。关于资源组，哪个判断正确？",
+      "options": [
+        {
+          "id": "A",
+          "text": "组内所有资源必须与资源组元数据位于同一区域"
+        },
+        {
+          "id": "B",
+          "text": "一个资源可同时属于两个资源组"
+        },
+        {
+          "id": "C",
+          "text": "可按共同生命周期组织资源，组内资源不必与资源组位于同一区域"
+        },
+        {
+          "id": "D",
+          "text": "跨区域资源必须各自拥有独立订阅"
+        }
+      ],
+      "correct": [
+        "C"
+      ],
+      "explanation": "资源组是管理容器，通常按生命周期组织。资源组位置用于保存其元数据，不强制所有组内资源与之同区；具体资源仍有自身区域和依赖限制。",
+      "optionExplanations": {
+        "A": "混淆资源组元数据位置与资源位置。",
+        "B": "一个资源在一个时点属于一个资源组。",
+        "C": "符合资源组的管理用途和区域边界。",
+        "D": "区域差异本身不强制拆分订阅。"
+      },
+      "references": [
+        {
+          "title": "Resource Manager 与资源组",
+          "url": "https://learn.microsoft.com/en-us/azure/azure-resource-manager/management/overview"
+        }
+      ]
+    },
+    {
+      "id": "Q39",
+      "domainId": "identity",
+      "stem": "管理员只需在 rg-app 范围内管理 Azure RBAC 角色分配，不需要管理 VM 或存储资源。只比较以下内置角色与作用域，哪个更合适？",
+      "options": [
+        {
+          "id": "A",
+          "text": "订阅级 Owner"
+        },
+        {
+          "id": "B",
+          "text": "rg-app 级 Role Based Access Control Administrator"
+        },
+        {
+          "id": "C",
+          "text": "rg-app 级 Reader"
+        },
+        {
+          "id": "D",
+          "text": "管理组级 Contributor"
+        }
+      ],
+      "correct": [
+        "B"
+      ],
+      "explanation": "Role Based Access Control Administrator 面向 Azure RBAC 访问管理，配合目标资源组作用域限制范围；角色分配权仍是需要谨慎授予的高权限。",
+      "optionExplanations": {
+        "A": "权限和作用域都超过需要。",
+        "B": "职责与作用域匹配角色分配管理。",
+        "C": "Reader 不提供角色分配写入权限。",
+        "D": "Contributor 不提供普通 Azure RBAC 角色分配权限，范围也过大。"
+      },
+      "references": [
+        {
+          "title": "委派 Azure 访问管理",
+          "url": "https://learn.microsoft.com/en-us/azure/role-based-access-control/delegate-role-assignments-overview"
+        }
+      ]
+    },
+    {
+      "id": "Q40",
+      "domainId": "identity",
+      "stem": "自定义角色 R1 的 Actions 含某操作，但 NotActions 将它排除。用户又在相同作用域获得角色 R2，R2 明确允许该操作。没有锁、策略或 deny assignment。结果是什么？",
+      "options": [
+        {
+          "id": "A",
+          "text": "R1 的 NotActions 一定覆盖所有其他角色"
+        },
+        {
+          "id": "B",
+          "text": "两个角色完全互相抵消"
+        },
+        {
+          "id": "C",
+          "text": "必须重建用户账号"
+        },
+        {
+          "id": "D",
+          "text": "仍可能通过 R2 获准；NotActions 不是跨角色的显式拒绝"
+        }
+      ],
+      "correct": [
+        "D"
+      ],
+      "explanation": "NotActions 从该角色自身的允许集合中减去操作，不会阻止其他角色独立授权。显式拒绝分配是另一种机制。",
+      "optionExplanations": {
+        "A": "把单角色权限减法误认为全局拒绝。",
+        "B": "多角色授权不是互相抵消。",
+        "C": "账号重建不是权限计算规则。",
+        "D": "R2 可提供 R1 未授予的权限。"
+      },
+      "references": [
+        {
+          "title": "角色定义与 NotActions",
+          "url": "https://learn.microsoft.com/en-us/azure/role-based-access-control/role-definitions"
+        }
+      ]
+    },
+    {
+      "id": "Q41",
+      "domainId": "identity",
+      "stem": "团队希望先统计不符合命名规则的资源，不阻止部署，也不自动改名。只比较以下策略效果，应选择哪个？",
+      "options": [
+        {
+          "id": "A",
+          "text": "Audit"
+        },
+        {
+          "id": "B",
+          "text": "Deny"
+        },
+        {
+          "id": "C",
+          "text": "Modify 并自动修改名称"
+        },
+        {
+          "id": "D",
+          "text": "Disabled，且假设它仍产生同样的合规审计"
+        }
+      ],
+      "correct": [
+        "A"
+      ],
+      "explanation": "Audit 用于记录不合规情况而不阻断请求。实际需要确保策略模式和检查字段适合目标资源。",
+      "optionExplanations": {
+        "A": "符合先观察、不阻断的目标。",
+        "B": "Deny 会阻止匹配的不合规请求。",
+        "C": "自动修改不符合只统计的要求，名称也不是任意可修改属性。",
+        "D": "禁用评估不等于执行 Audit。"
+      },
+      "references": [
+        {
+          "title": "Azure Policy Audit",
+          "url": "https://learn.microsoft.com/en-us/azure/governance/policy/concepts/effect-audit"
+        }
+      ]
+    },
+    {
+      "id": "Q42",
+      "domainId": "identity",
+      "stem": "已分配一个有效的 Modify 标签策略，要求补齐既有资源缺失的 CostCenter。现有资源被标为不合规。针对既有资源修复，选择两项必要措施。",
+      "options": [
+        {
+          "id": "A",
+          "text": "确认策略分配所用托管身份拥有修复所需的最小权限"
+        },
+        {
+          "id": "B",
+          "text": "只给查看合规页面的人 Reader 就足够完成写入"
+        },
+        {
+          "id": "C",
+          "text": "创建并运行针对既有不合规资源的修复任务"
+        },
+        {
+          "id": "D",
+          "text": "只等待普通合规扫描，假设它必然自动重写全部既有资源"
+        },
+        {
+          "id": "E",
+          "text": "把策略效果改为 Disabled"
+        }
+      ],
+      "correct": [
+        "A",
+        "C"
+      ],
+      "explanation": "Modify 的既有资源修复通过 remediation task 执行，并使用策略分配关联的托管身份获得资源修改权限。单纯发现不合规不是执行修复。",
+      "optionExplanations": {
+        "A": "修复身份需要相应写入权限。",
+        "B": "查看者 Reader 不等于修复身份的写入权限。",
+        "C": "修复任务负责处理已有不合规资源。",
+        "D": "评估本身不能替代明确的既有资源修复任务。",
+        "E": "禁用策略不会补写标签。"
+      },
+      "references": [
+        {
+          "title": "策略修复与身份",
+          "url": "https://learn.microsoft.com/en-us/azure/governance/policy/how-to/remediate-resources"
+        }
+      ]
+    },
+    {
+      "id": "Q43",
+      "domainId": "identity",
+      "stem": "一个受支持的资源已成功从同一订阅的 rg-old 移到 rg-new。不是跨区域迁移。以下哪项正确？",
+      "options": [
+        {
+          "id": "A",
+          "text": "物理区域随 rg-new 元数据区域自动改变"
+        },
+        {
+          "id": "B",
+          "text": "所有脚本中的旧资源 ID 都永远可用"
+        },
+        {
+          "id": "C",
+          "text": "资源组路径改变，资源 ID 随之改变；资源物理区域不因这次移动而改变"
+        },
+        {
+          "id": "D",
+          "text": "资源会自动复制为两个永久运行实例"
+        }
+      ],
+      "correct": [
+        "C"
+      ],
+      "explanation": "资源组移动改变管理归属和资源 ID，不等于重建资源到另一个区域。依赖旧 ID 的脚本、面板和相关授权需要核查。",
+      "optionExplanations": {
+        "A": "资源组位置不决定被移动资源的物理区域。",
+        "B": "依赖旧 ID 的引用需要更新。",
+        "C": "区分了管理归属移动与区域迁移。",
+        "D": "资源组移动不是额外复制部署。"
+      },
+      "references": [
+        {
+          "title": "资源组及订阅移动",
+          "url": "https://learn.microsoft.com/en-us/azure/azure-resource-manager/management/move-resource-group-and-subscription"
+        }
+      ]
+    },
+    {
+      "id": "Q44",
+      "domainId": "identity",
+      "stem": "团队想找出长期低利用率、可能适合缩小规格或关闭的 VM，并获得 Azure 的成本优化建议。哪个服务最直接对应这个目标？",
+      "options": [
+        {
+          "id": "A",
+          "text": "Cost Analysis，仅依据账单金额自动认定合适的 VM 规格"
+        },
+        {
+          "id": "B",
+          "text": "Azure Advisor 的成本建议"
+        },
+        {
+          "id": "C",
+          "text": "仅创建一个成本预算阈值"
+        },
+        {
+          "id": "D",
+          "text": "只检查资源是否符合命名 Policy"
+        }
+      ],
+      "correct": [
+        "B"
+      ],
+      "explanation": "Advisor 可分析 VM 或规模集利用情况并给出调整大小、关闭等成本建议。建议需要结合业务峰值和恢复要求评估，不应自动等同于可以立即关闭生产资源。",
+      "optionExplanations": {
+        "A": "费用分析可帮助定位花费，但不等于基于利用率的规格建议。",
+        "B": "符合资源利用与成本优化分析目标。",
+        "C": "预算监测支出，不直接提供题设的利用率规格建议。",
+        "D": "命名合规不判断 VM 是否低利用率。"
+      },
+      "references": [
+        {
+          "title": "Advisor 计算成本建议",
+          "url": "https://learn.microsoft.com/en-us/azure/advisor/advisor-cost-recommendations"
+        }
+      ]
+    },
+    {
+      "id": "Q45",
+      "domainId": "identity",
+      "stem": "VM 继承 ReadOnly 管理锁，某有权限的用户尝试通过 Azure 控制平面重启 VM。该操作需要 POST 请求。为什么可能失败？",
+      "options": [
+        {
+          "id": "A",
+          "text": "ReadOnly 只阻止 PUT，对任何 POST 都没有影响"
+        },
+        {
+          "id": "B",
+          "text": "只要用户是 Owner 就不会失败"
+        },
+        {
+          "id": "C",
+          "text": "子资源重启会自动移除父级锁"
+        },
+        {
+          "id": "D",
+          "text": "ReadOnly 锁会阻止这类控制平面操作，不只限制 HTTP PUT"
+        }
+      ],
+      "correct": [
+        "D"
+      ],
+      "explanation": "ReadOnly 管理锁会影响某些表面看似读取或运维的控制平面 POST 操作，包括重启等。不要把锁简单理解成只禁写文件。",
+      "optionExplanations": {
+        "A": "部分控制平面 POST 操作同样会被只读锁阻止。",
+        "B": "Owner 不能在锁仍存在时直接忽略约束。",
+        "C": "重启不自动移除父级锁。",
+        "D": "说明了 ReadOnly 锁对控制平面动作的实际边界。"
+      },
+      "references": [
+        {
+          "title": "管理锁的操作边界",
+          "url": "https://learn.microsoft.com/en-us/azure/azure-resource-manager/management/lock-resources"
+        }
+      ]
+    },
+    {
+      "id": "Q46",
+      "domainId": "identity",
+      "stem": "案例 A：成员通过小组加入应用团队。团队在 rg-lab 需要管理一般 Azure 资源，在 rg-prod 只需查看，均不应获得角色分配权；没有其他角色。只应授予所需范围的权限。选择两项匹配授权。",
+      "options": [
+        {
+          "id": "A",
+          "text": "给团队组 rg-lab 级 Contributor"
+        },
+        {
+          "id": "B",
+          "text": "给团队组订阅级 Owner"
+        },
+        {
+          "id": "C",
+          "text": "给团队组 rg-prod 级 Reader"
+        },
+        {
+          "id": "D",
+          "text": "给团队组管理组级 Contributor"
+        },
+        {
+          "id": "E",
+          "text": "只给团队组 Entra User Administrator"
+        }
+      ],
+      "correct": [
+        "A",
+        "C"
+      ],
+      "explanation": "按组和资源组分配不同职责，既便于成员管理，又把实验写入与生产只读分开。Contributor 不包含普通 RBAC 角色分配权。",
+      "optionExplanations": {
+        "A": "覆盖实验资源管理且限制在该组。",
+        "B": "给了全订阅管理及角色分配权限。",
+        "C": "满足生产查看权限。",
+        "D": "会把资源管理权限扩展到更大范围。",
+        "E": "目录用户管理不替代 Azure 资源授权。"
+      },
+      "references": [
+        {
+          "title": "RBAC 作用域",
+          "url": "https://learn.microsoft.com/en-us/azure/role-based-access-control/scope-overview"
+        }
+      ]
+    },
+    {
+      "id": "Q47",
+      "domainId": "identity",
+      "stem": "沿用案例 A。rg-lab 的 Contributor 用户部署 VM 时，被上级管理组继承的有效 Deny 区域策略阻止。该区域不在允许列表，且用户无策略修改或豁免权限。最准确的判断是什么？",
+      "options": [
+        {
+          "id": "A",
+          "text": "再分配一次相同 Contributor 即可绕过策略"
+        },
+        {
+          "id": "B",
+          "text": "资源角色和有效策略都必须满足；应改用获准区域或走正式治理变更流程"
+        },
+        {
+          "id": "C",
+          "text": "在该订阅改授 Owner，即可直接绕过上级管理组的有效 Deny"
+        },
+        {
+          "id": "D",
+          "text": "把部署模式改成 Incremental 就一定不再评估 Policy"
+        }
+      ],
+      "correct": [
+        "B"
+      ],
+      "explanation": "RBAC 允许操作并不表示资源属性已满足治理策略；重复授权不会消除已命中的 Deny 条件。",
+      "optionExplanations": {
+        "A": "重复角色不改变区域策略。",
+        "B": "先满足有效区域约束，或由有权人员处理合法治理变更。",
+        "C": "资源 Owner 不因此绕过仍有效的继承策略。",
+        "D": "增量部署同样受适用的策略检查。"
+      },
+      "references": [
+        {
+          "title": "管理组治理继承",
+          "url": "https://learn.microsoft.com/en-us/azure/governance/management-groups/overview"
+        }
+      ]
+    },
+    {
+      "id": "Q48",
+      "domainId": "storage",
+      "stem": "已用 Entra 身份登录 AzCopy，目标容器写入权限和网络均正常。要把本地目录连同子目录上传，哪种操作最直接？以下命令仅供阅读，路径为示例。",
+      "options": [
+        {
+          "id": "A",
+          "text": "azcopy copy 目标容器URL 本地目录 --recursive=true"
+        },
+        {
+          "id": "B",
+          "text": "azcopy copy 本地目录 目标容器URL --recursive=false"
+        },
+        {
+          "id": "C",
+          "text": "azcopy copy 本地目录 目标容器URL --recursive=true"
+        },
+        {
+          "id": "D",
+          "text": "仅运行 azcopy login 而不执行传输"
+        }
+      ],
+      "correct": [
+        "C"
+      ],
+      "explanation": "AzCopy copy 支持文件与目录上传，recursive 控制递归包含子目录。身份认证、数据授权与实际复制操作都需分别满足。",
+      "optionExplanations": {
+        "A": "源与目标方向相反，表达下载而非上传。",
+        "B": "显式关闭递归，不满足包含子目录。",
+        "C": "对应递归上传目录的操作。",
+        "D": "登录只完成身份认证，不触发数据复制。"
+      },
+      "references": [
+        {
+          "title": "AzCopy 上传",
+          "url": "https://learn.microsoft.com/en-us/azure/storage/common/storage-use-azcopy-blobs-upload"
+        }
+      ]
+    },
+    {
+      "id": "Q49",
+      "domainId": "storage",
+      "stem": "使用 AzCopy 和同一 Entra 身份，将同一租户内账户 S 的现有 Blob 复制到账户 T 的现有容器；网络、其他前提均满足，只考虑最小的数据角色。选择两项。",
+      "options": [
+        {
+          "id": "A",
+          "text": "在源容器授予 Storage Blob Data Reader"
+        },
+        {
+          "id": "B",
+          "text": "只在目标授予管理平面 Reader"
+        },
+        {
+          "id": "C",
+          "text": "只在源授予 Network Contributor"
+        },
+        {
+          "id": "D",
+          "text": "在目标容器授予 Storage Blob Data Contributor"
+        },
+        {
+          "id": "E",
+          "text": "只在目标授予 Storage Blob Data Reader"
+        }
+      ],
+      "correct": [
+        "A",
+        "D"
+      ],
+      "explanation": "复制需读取源数据、写入目标数据。应分别检查两端数据授权，管理平面可见不等于 Blob 可读写；本题不涉及额外的标签复制权限。",
+      "optionExplanations": {
+        "A": "提供源数据读取。",
+        "B": "管理平面 Reader 不提供目标数据写入。",
+        "C": "网络角色不提供源 Blob 读取。",
+        "D": "提供目标 Blob 写入权限。",
+        "E": "目标只读不能创建或覆盖目标 Blob。"
+      },
+      "references": [
+        {
+          "title": "AzCopy 数据授权",
+          "url": "https://learn.microsoft.com/en-us/azure/storage/common/storage-use-azcopy-authorize-azure-active-directory"
+        }
+      ]
+    },
+    {
+      "id": "Q50",
+      "domainId": "storage",
+      "stem": "某容器的服务 SAS 关联了一个专用的已存储访问策略，需要撤销这批授权，且不轮换整个账户密钥。哪项直接有效？",
+      "options": [
+        {
+          "id": "A",
+          "text": "只给以后新签发的独立 SAS 缩短有效期，不改现有策略"
+        },
+        {
+          "id": "B",
+          "text": "删除或按要求修改该已存储访问策略，并考虑传播时间"
+        },
+        {
+          "id": "C",
+          "text": "只删除签发者电脑中的 SAS 文本副本"
+        },
+        {
+          "id": "D",
+          "text": "仅移除某用户的 Entra Blob 数据角色，认为所有账户密钥签名服务 SAS 也随之失效"
+        }
+      ],
+      "correct": [
+        "B"
+      ],
+      "explanation": "关联已存储访问策略的服务 SAS 可由服务端策略撤销或限制；这与未关联策略的独立 SAS、用户委派 SAS 的撤销方式不能混用。",
+      "optionExplanations": {
+        "A": "新凭据配置不自动撤销既有凭据。",
+        "B": "改变关联策略可以撤销或收紧这批 SAS。",
+        "C": "其他持有者仍可使用自己保存的 SAS。",
+        "D": "服务 SAS 的账户密钥签名授权不能当作该用户当前 RBAC 会话。"
+      },
+      "references": [
+        {
+          "title": "已存储访问策略",
+          "url": "https://learn.microsoft.com/en-us/rest/api/storageservices/define-stored-access-policy"
+        }
+      ]
+    },
+    {
+      "id": "Q51",
+      "domainId": "storage",
+      "stem": "现有存储账户要使用客户管理的加密密钥。密钥和存储账户在同一租户，相关功能与网络前提满足。选择两项正确配置。",
+      "options": [
+        {
+          "id": "A",
+          "text": "用 Blob 公共匿名访问替代密钥授权"
+        },
+        {
+          "id": "B",
+          "text": "把客户管理密钥只放进资源标签"
+        },
+        {
+          "id": "C",
+          "text": "将密钥保存在受支持的 Azure Key Vault 或 Managed HSM"
+        },
+        {
+          "id": "D",
+          "text": "配置存储账户使用适当托管身份访问密钥，并授予所需密钥权限"
+        },
+        {
+          "id": "E",
+          "text": "把访问层改成 Cool 就等于启用了客户管理密钥"
+        }
+      ],
+      "correct": [
+        "C",
+        "D"
+      ],
+      "explanation": "Storage 使用托管身份访问受支持的密钥存储，借助客户密钥保护账户加密密钥。还需满足 Key Vault 保护、密钥类型及具体配置前提。",
+      "optionExplanations": {
+        "A": "匿名数据访问与加密密钥管理无关。",
+        "B": "标签不是密钥存储且不应保存秘密。",
+        "C": "这是受支持的客户密钥保存位置。",
+        "D": "托管身份与密钥授权是配置链的一部分。",
+        "E": "访问层和密钥管理是独立配置。"
+      },
+      "references": [
+        {
+          "title": "Storage 客户管理密钥",
+          "url": "https://learn.microsoft.com/en-us/azure/storage/common/customer-managed-keys-overview"
+        }
+      ]
+    },
+    {
+      "id": "Q52",
+      "domainId": "storage",
+      "stem": "旧系统暂时只能使用账户密钥，所有客户端当前都使用 key1，key2 未使用且有效。要更新 key1 并尽量避免中断，哪个顺序合理？",
+      "options": [
+        {
+          "id": "A",
+          "text": "先让客户端改用有效 key2 并验证，再重新生成 key1；之后可迁回新 key1 并验证"
+        },
+        {
+          "id": "B",
+          "text": "立即同时重新生成 key1 和 key2，再通知客户端"
+        },
+        {
+          "id": "C",
+          "text": "先重新生成仍在使用的 key1，再逐一通知客户端改连接"
+        },
+        {
+          "id": "D",
+          "text": "只轮换未使用的 key2，声称已经完成 key1 更新"
+        }
+      ],
+      "correct": [
+        "A"
+      ],
+      "explanation": "双密钥轮换应先把调用方迁到另一把有效密钥，确认不再依赖旧密钥后再重新生成。实际需检查所有调用方及关联 SAS，不保证仅修改一个客户端就全程无中断。",
+      "optionExplanations": {
+        "A": "先迁移调用方再废弃旧值，符合轮换依赖顺序。",
+        "B": "同时废弃两个值会让使用旧凭据的客户端失效。",
+        "C": "提前废弃客户端正在使用的凭据会造成访问失败。",
+        "D": "没有更新题目要求轮换的 key1。"
+      },
+      "references": [
+        {
+          "title": "存储账户密钥轮换",
+          "url": "https://learn.microsoft.com/en-us/azure/storage/common/storage-account-keys-manage"
+        }
+      ]
+    },
+    {
+      "id": "Q53",
+      "domainId": "storage",
+      "stem": "账户需要分别恢复误删的整个容器，以及父容器仍存在时误删的单个 Blob；不考虑账户被删除。选择两个直接对应的保护机制。",
+      "options": [
+        {
+          "id": "A",
+          "text": "仅给资源组 Reader"
+        },
+        {
+          "id": "B",
+          "text": "容器软删除"
+        },
+        {
+          "id": "C",
+          "text": "仅使用区域冗余替代历史保护"
+        },
+        {
+          "id": "D",
+          "text": "Blob 软删除"
+        },
+        {
+          "id": "E",
+          "text": "仅修改存储账户名称"
+        }
+      ],
+      "correct": [
+        "B",
+        "D"
+      ],
+      "explanation": "容器软删除与 Blob 软删除保护的删除层级不同。应事先启用并设置合适保留期；这两项不等于对账户删除或所有灾难场景的完整备份。",
+      "optionExplanations": {
+        "A": "Reader 是权限，不是恢复机制。",
+        "B": "对应整个容器误删后的保留与恢复。",
+        "C": "冗余可能同步删除操作，不能替代该类历史保护。",
+        "D": "对应容器仍在时单个 Blob 的删除保护。",
+        "E": "名称更改不会恢复已删内容。"
+      },
+      "references": [
+        {
+          "title": "容器与 Blob 软删除",
+          "url": "https://learn.microsoft.com/en-us/azure/storage/blobs/soft-delete-container-overview"
+        }
+      ]
+    },
+    {
+      "id": "Q54",
+      "domainId": "storage",
+      "stem": "一个当前版本的块 Blob 已位于 Archive。应用需要读取其数据，授权和网络都正确。以下哪项准确？",
+      "options": [
+        {
+          "id": "A",
+          "text": "只增加 Reader 角色，数据会立即在线"
+        },
+        {
+          "id": "B",
+          "text": "Archive 与 Hot 的读取延迟完全相同"
+        },
+        {
+          "id": "C",
+          "text": "先按受支持方式解冻到在线层，完成后再读取；不能承诺立即可读"
+        },
+        {
+          "id": "D",
+          "text": "只修改 Blob 的内容类型就能跳过解冻"
+        }
+      ],
+      "correct": [
+        "C"
+      ],
+      "explanation": "Archive 是离线访问层。可通过更改层级或复制到在线层解冻，过程可能耗时，优先级也不等于零等待。",
+      "optionExplanations": {
+        "A": "权限不能消除离线层的数据恢复过程。",
+        "B": "Archive 不能像在线层一样直接读数据。",
+        "C": "符合归档数据访问流程。",
+        "D": "内容类型不改变 Blob 所在访问层。"
+      },
+      "references": [
+        {
+          "title": "Archive 解冻",
+          "url": "https://learn.microsoft.com/en-us/azure/storage/blobs/archive-rehydrate-overview"
+        }
+      ]
+    },
+    {
+      "id": "Q55",
+      "domainId": "storage",
+      "stem": "要在两个支持的、未开启分层命名空间的账户之间配置块 Blob 对象复制。关于功能前提，选择两项正确表述。",
+      "options": [
+        {
+          "id": "A",
+          "text": "在源账户启用 Change feed"
+        },
+        {
+          "id": "B",
+          "text": "只在目标启用 Change feed 就能替代源端需求"
+        },
+        {
+          "id": "C",
+          "text": "对象复制要求源与目标关闭版本控制"
+        },
+        {
+          "id": "D",
+          "text": "源和目标都启用 Blob 版本控制"
+        },
+        {
+          "id": "E",
+          "text": "对象复制会同步复制任意页 Blob 与追加 Blob"
+        }
+      ],
+      "correct": [
+        "A",
+        "D"
+      ],
+      "explanation": "对象复制依赖源账户的变更源以及两端 Blob 版本控制，按策略异步复制块 Blob。不能把它当作支持所有 Blob 类型的同步镜像。",
+      "optionExplanations": {
+        "A": "源变更源是该功能前提。",
+        "B": "目标变更源不替代源端跟踪。",
+        "C": "版本控制是前提而非必须关闭。",
+        "D": "两端都需要版本控制。",
+        "E": "该机制面向块 Blob，不支持任意 Blob 类型。"
+      },
+      "references": [
+        {
+          "title": "块 Blob 对象复制",
+          "url": "https://learn.microsoft.com/en-us/azure/storage/blobs/object-replication-overview"
+        }
+      ]
+    },
+    {
+      "id": "Q56",
+      "domainId": "storage",
+      "stem": "经典 Azure Files 共享在部署前已有快照。部署误覆盖一个文件，其他文件仍应保持最新内容。哪项最合适？",
+      "options": [
+        {
+          "id": "A",
+          "text": "将整个共享回退到该快照，忽略其他文件的新修改"
+        },
+        {
+          "id": "B",
+          "text": "从所需快照读取并复制该文件到当前共享，核对结果"
+        },
+        {
+          "id": "C",
+          "text": "直接在只读快照里编辑原文件"
+        },
+        {
+          "id": "D",
+          "text": "删除快照后新建同名空文件，认为旧内容会回来"
+        }
+      ],
+      "correct": [
+        "B"
+      ],
+      "explanation": "共享快照是时间点的只读视图，可用来恢复单个文件。只恢复目标文件可避免把其他已更新文件一起回滚。",
+      "optionExplanations": {
+        "A": "整共享回退可能影响题设要求保留的其他文件新内容。",
+        "B": "符合单文件恢复且保留其他文件最新状态的要求。",
+        "C": "快照只读，不能直接编辑。",
+        "D": "空文件不会自动重建历史内容，删除快照还丢失恢复来源。"
+      },
+      "references": [
+        {
+          "title": "Azure Files 共享快照",
+          "url": "https://learn.microsoft.com/en-us/azure/storage/files/storage-snapshots-files"
+        }
+      ]
+    },
+    {
+      "id": "Q57",
+      "domainId": "storage",
+      "stem": "经典 Microsoft.Storage Azure Files 共享事先启用了软删除，保留期 14 天。共享 3 天前误删，存储账户仍存在，也没有永久删除。应怎么恢复？",
+      "options": [
+        {
+          "id": "A",
+          "text": "新建同名空共享就会自动带回所有旧数据"
+        },
+        {
+          "id": "B",
+          "text": "只用 Blob 软删除恢复文件共享"
+        },
+        {
+          "id": "C",
+          "text": "改资源组名称后等待数据生成"
+        },
+        {
+          "id": "D",
+          "text": "在保留期内取消删除该软删除共享，核对内容和快照"
+        }
+      ],
+      "correct": [
+        "D"
+      ],
+      "explanation": "经典文件共享软删除保留被删共享，可在有效保留期内取消删除。共享级软删除不是文件级历史恢复，也不能保护整个账户被删除。",
+      "optionExplanations": {
+        "A": "创建空资源不等同于恢复软删除实例。",
+        "B": "Blob 软删除不恢复 Azure Files 共享。",
+        "C": "资源组名称不产生数据。",
+        "D": "题设满足共享级取消删除前提。"
+      },
+      "references": [
+        {
+          "title": "经典文件共享软删除",
+          "url": "https://learn.microsoft.com/en-us/azure/storage/files/storage-files-prevent-file-share-deletion"
+        }
+      ]
+    },
+    {
+      "id": "Q58",
+      "domainId": "storage",
+      "stem": "案例 B：应用位于已选定 VNet 子网，访问一个支持 RA-GRS 的存储账户。数据角色正确，公共网络设置为 Selected networks，不使用专用终结点。要通过服务终结点限制为该子网访问，选择两项配套配置。",
+      "options": [
+        {
+          "id": "A",
+          "text": "为子网启用适当的 Storage 服务终结点"
+        },
+        {
+          "id": "B",
+          "text": "存储侧保持允许所有网络，认为服务终结点自动限制所有其他来源"
+        },
+        {
+          "id": "C",
+          "text": "在存储账户网络规则中允许该子网"
+        },
+        {
+          "id": "D",
+          "text": "只创建一个私有 DNS 记录，不配置服务终结点或网络规则"
+        },
+        {
+          "id": "E",
+          "text": "只修改数据角色，忽略存储网络规则"
+        }
+      ],
+      "correct": [
+        "A",
+        "C"
+      ],
+      "explanation": "服务终结点与存储侧 VNet 规则需要配套配置；数据授权和网络授权仍是两个条件。这一路径使用服务公共终结点，不等于获得专用终结点的私有 IP。",
+      "optionExplanations": {
+        "A": "使所选子网采用对应服务终结点能力。",
+        "B": "只启用端点不等于存储侧拒绝其他来源。",
+        "C": "存储端必须认可该来源子网。",
+        "D": "DNS 记录不替代服务终结点与网络授权。",
+        "E": "数据角色不能绕过网络拒绝。"
+      },
+      "references": [
+        {
+          "title": "Storage 虚拟网络规则",
+          "url": "https://learn.microsoft.com/en-us/azure/storage/common/storage-network-security-virtual-networks"
+        }
+      ]
+    },
+    {
+      "id": "Q59",
+      "domainId": "storage",
+      "stem": "沿用案例 B。账户支持的 Blob 数据已复制到次区域，客户端到次区域的网络与数据授权均满足。主区域故障但尚未执行账户故障转移，团队仅需读取次区域已有副本。哪项正确？",
+      "options": [
+        {
+          "id": "A",
+          "text": "次区域端点立即提供所有写入能力"
+        },
+        {
+          "id": "B",
+          "text": "使用 RA-GRS 的次区域读取端点，并接受异步复制可能存在的数据滞后"
+        },
+        {
+          "id": "C",
+          "text": "RA-GRS 保证次区域每一时刻都与主区域完全一致"
+        },
+        {
+          "id": "D",
+          "text": "仅轮换主账户访问密钥就能强制补齐所有尚未复制的数据"
+        }
+      ],
+      "correct": [
+        "B"
+      ],
+      "explanation": "RA 表示可读取次区域副本，尚未故障转移时不能把只读次端点当作普通主写入端点；地理复制是异步的，需考虑最后同步状态。",
+      "optionExplanations": {
+        "A": "只读副本不直接提供普通写入。",
+        "B": "同时尊重读端点能力与异步复制边界。",
+        "C": "异步复制不能保证零滞后。",
+        "D": "密钥轮换不搬运未复制的数据。"
+      },
+      "references": [
+        {
+          "title": "地理冗余及次区域读取",
+          "url": "https://learn.microsoft.com/en-us/azure/storage/common/storage-redundancy"
+        }
+      ]
+    },
+    {
+      "id": "Q60",
+      "domainId": "compute",
+      "stem": "Bicep 文件声明 `param environment string`，默认值为 prod。你要通过 Azure CLI 做资源组部署，显式改用 lab，其他参数已满足。以下哪个参数写法正确？",
+      "options": [
+        {
+          "id": "A",
+          "text": "--tags environment=lab"
+        },
+        {
+          "id": "B",
+          "text": "--query environment=lab"
+        },
+        {
+          "id": "C",
+          "text": "--output lab"
+        },
+        {
+          "id": "D",
+          "text": "--parameters environment=lab"
+        }
+      ],
+      "correct": [
+        "D"
+      ],
+      "explanation": "部署命令的 parameters 用于给模板参数赋值；标签、输出格式和结果查询都不会替代模板参数输入。这里是命令阅读题，未执行部署。",
+      "optionExplanations": {
+        "A": "tags 不会向模板参数传值。",
+        "B": "query 用于查询命令输出，不是部署参数赋值。",
+        "C": "output 指定输出格式，不是环境参数。",
+        "D": "将 environment 模板参数设为 lab。"
+      },
+      "references": [
+        {
+          "title": "使用 CLI 部署 Bicep",
+          "url": "https://learn.microsoft.com/en-us/azure/azure-resource-manager/bicep/deploy-cli"
+        }
+      ]
+    },
+    {
+      "id": "Q61",
+      "domainId": "compute",
+      "stem": "多个环境需要复用同一套网络部署，但网段由各环境提供。团队使用 Bicep，希望统一维护网络定义。哪项最合理？",
+      "options": [
+        {
+          "id": "A",
+          "text": "将网络封装为参数化 Bicep module，由各环境主文件调用"
+        },
+        {
+          "id": "B",
+          "text": "每个环境手工点击创建且不记录差异"
+        },
+        {
+          "id": "C",
+          "text": "只复制资源名称，不保留配置"
+        },
+        {
+          "id": "D",
+          "text": "把部署依赖改成普通标签"
+        }
+      ],
+      "correct": [
+        "A"
+      ],
+      "explanation": "模块封装一组部署定义，通过参数接收差异，调用方还能使用输出连接其他资源。模块不是运行时网络路由机制。",
+      "optionExplanations": {
+        "A": "提供可复用定义与环境参数边界。",
+        "B": "难以实现同一部署定义的统一维护。",
+        "C": "名称不足以描述资源配置。",
+        "D": "标签不表达部署依赖或模块输入。"
+      },
+      "references": [
+        {
+          "title": "Bicep 模块",
+          "url": "https://learn.microsoft.com/en-us/azure/azure-resource-manager/bicep/modules"
+        }
+      ]
+    },
+    {
+      "id": "Q62",
+      "domainId": "compute",
+      "stem": "部署前需要预览 ARM/Bicep 可能创建、修改或删除哪些资源，并且当前步骤不能修改现有资源。应优先使用什么？",
+      "options": [
+        {
+          "id": "A",
+          "text": "直接执行部署 create，并假设不改变资源"
+        },
+        {
+          "id": "B",
+          "text": "只做模板 validate，就认定已看到了逐资源变更预测"
+        },
+        {
+          "id": "C",
+          "text": "部署 what-if"
+        },
+        {
+          "id": "D",
+          "text": "只导出当前模板，不与目标模板比较"
+        }
+      ],
+      "correct": [
+        "C"
+      ],
+      "explanation": "what-if 预测部署差异而不实际应用变更。它有展开和计算限制，预览结果不是应用功能、容量或部署必然成功的保证。",
+      "optionExplanations": {
+        "A": "create 是实际部署动作，不只是差异预览。",
+        "B": "验证模板与预测逐项部署差异是不同目标。",
+        "C": "用于部署前变更预览。",
+        "D": "当前状态导出本身不提供目标部署差异。"
+      },
+      "references": [
+        {
+          "title": "部署 what-if",
+          "url": "https://learn.microsoft.com/en-us/azure/azure-resource-manager/templates/deploy-what-if"
+        }
+      ]
+    },
+    {
+      "id": "Q63",
+      "domainId": "compute",
+      "stem": "开发者认为 Incremental 部署等同于对模板内资源做 PATCH，因此故意省略了必须保留的非默认属性。哪种审查意见正确？",
+      "options": [
+        {
+          "id": "A",
+          "text": "省略属性一定保持原值，无需核对"
+        },
+        {
+          "id": "B",
+          "text": "模板内资源应描述所需最终状态；省略属性可能被重置，需按资源类型核对"
+        },
+        {
+          "id": "C",
+          "text": "Incremental 会自动给所有属性做版本备份"
+        },
+        {
+          "id": "D",
+          "text": "只要资源名称一样就不会修改任何属性"
+        }
+      ],
+      "correct": [
+        "B"
+      ],
+      "explanation": "Incremental 保留模板外资源，不意味着模板内资源按属性做增量补丁。重新应用资源定义时，省略属性可能恢复默认值。",
+      "optionExplanations": {
+        "A": "把保留模板外资源与保留所有属性混为一谈。",
+        "B": "准确指出增量模式的属性更新边界。",
+        "C": "部署模式不自动提供该备份承诺。",
+        "D": "同名资源仍可被模板更新。"
+      },
+      "references": [
+        {
+          "title": "增量部署的属性行为",
+          "url": "https://learn.microsoft.com/en-us/azure/azure-resource-manager/templates/deployment-modes"
+        }
+      ]
+    },
+    {
+      "id": "Q64",
+      "domainId": "compute",
+      "stem": "要求启用 VM 主机级静态加密以覆盖宿主缓存、临时盘及流向持久存储的数据。选择两项适当措施；不讨论应用 TLS。",
+      "options": [
+        {
+          "id": "A",
+          "text": "在受支持 VM 上配置 Encryption at host"
+        },
+        {
+          "id": "B",
+          "text": "仅给 NSG 增加一条 HTTPS 允许规则"
+        },
+        {
+          "id": "C",
+          "text": "确认 VM 规格及主机加密的功能前提符合要求"
+        },
+        {
+          "id": "D",
+          "text": "仅依赖磁盘 SSE 就假设所有宿主临时数据必然按该要求受保护"
+        },
+        {
+          "id": "E",
+          "text": "把磁盘显示名称改为 Encrypted"
+        }
+      ],
+      "correct": [
+        "A",
+        "C"
+      ],
+      "explanation": "Encryption at host 对应题设的主机静态加密范围，必须核对支持规格和配置前提。磁盘服务端加密与网络 TLS 不是相同边界。",
+      "optionExplanations": {
+        "A": "直接启用所需的主机级保护。",
+        "B": "NSG 放行不执行主机加密。",
+        "C": "功能支持及前提是配置可成立的条件。",
+        "D": "不能把持久磁盘 SSE 的范围泛化到全部宿主数据。",
+        "E": "名称不改变加密配置。"
+      },
+      "references": [
+        {
+          "title": "磁盘与主机加密",
+          "url": "https://learn.microsoft.com/en-us/azure/virtual-machines/disk-encryption"
+        }
+      ]
+    },
+    {
+      "id": "Q65",
+      "domainId": "compute",
+      "stem": "Windows VM 的托管数据盘已在 Azure 侧成功扩容，来宾操作系统仍显示旧卷容量。其他支持条件满足，未分配空间紧邻目标分区。下一步通常是什么？",
+      "options": [
+        {
+          "id": "A",
+          "text": "只重启 VM，不检查分区和卷是否扩展"
+        },
+        {
+          "id": "B",
+          "text": "为使用全部新容量直接重新格式化原有业务卷"
+        },
+        {
+          "id": "C",
+          "text": "只修改磁盘缓存策略"
+        },
+        {
+          "id": "D",
+          "text": "在来宾系统内按受支持方式扩展分区或卷并检查文件系统"
+        }
+      ],
+      "correct": [
+        "D"
+      ],
+      "explanation": "Azure 磁盘资源大小与操作系统分区、文件系统可用容量是不同层。磁盘变大后仍需让来宾系统使用新增空间；不要通过重新格式化破坏数据。",
+      "optionExplanations": {
+        "A": "重启本身不保证分区和文件系统使用新增空间。",
+        "B": "重新格式化会破坏现有数据，不是保留数据扩容的默认步骤。",
+        "C": "缓存策略不扩展分区容量。",
+        "D": "对应云盘扩容后的操作系统步骤。"
+      },
+      "references": [
+        {
+          "title": "Windows 磁盘与卷扩容",
+          "url": "https://learn.microsoft.com/en-us/azure/virtual-machines/windows/expand-disks"
+        }
+      ]
+    },
+    {
+      "id": "Q66",
+      "domainId": "compute",
+      "stem": "应用把唯一一份重要业务数据放在 VM 的本地临时磁盘，期待宿主迁移或重新部署后仍可靠保存。应如何纠正？",
+      "options": [
+        {
+          "id": "A",
+          "text": "把需要持久保存的数据迁到合适的持久存储，并配置相应保护"
+        },
+        {
+          "id": "B",
+          "text": "只给临时盘改名为 Persistent"
+        },
+        {
+          "id": "C",
+          "text": "只把 VM 改成更大规格就保证临时数据持久"
+        },
+        {
+          "id": "D",
+          "text": "只增加一个资源标签就等于备份"
+        }
+      ],
+      "correct": [
+        "A"
+      ],
+      "explanation": "本地临时磁盘不提供题设所需的持久性，维护、迁移或重新部署等事件可能丢失其数据。持久盘也仍需备份等保护。",
+      "optionExplanations": {
+        "A": "把数据放到具备相应持久性和保护能力的位置。",
+        "B": "名称不改变存储介质性质。",
+        "C": "更大规格不把临时盘变成持久数据存储。",
+        "D": "标签不复制数据。"
+      },
+      "references": [
+        {
+          "title": "VM 磁盘及临时盘",
+          "url": "https://learn.microsoft.com/en-us/azure/virtual-machines/managed-disks-overview"
+        }
+      ]
+    },
+    {
+      "id": "Q67",
+      "domainId": "compute",
+      "stem": "业务要求把受支持的 VM 及相关资源从区域 X 迁到区域 Y，并评估依赖和目标容量。哪个方案最直接对应跨区域迁移？",
+      "options": [
+        {
+          "id": "A",
+          "text": "仅把 VM 所在资源组的标签改成 Y"
+        },
+        {
+          "id": "B",
+          "text": "只执行同区域资源组移动"
+        },
+        {
+          "id": "C",
+          "text": "使用适合该资源的 Azure Resource Mover 流程，验证依赖、迁移和目标结果"
+        },
+        {
+          "id": "D",
+          "text": "只给 VM 改显示名称"
+        }
+      ],
+      "correct": [
+        "C"
+      ],
+      "explanation": "Resource Mover 面向支持资源的区域迁移，可协助处理依赖与迁移步骤。资源组归属变更不会自动改变资源物理区域，目标资源支持仍需核查。",
+      "optionExplanations": {
+        "A": "标签不能改变物理部署区域。",
+        "B": "资源组移动不等于区域迁移。",
+        "C": "匹配跨区域及依赖处理目标。",
+        "D": "显示名称不触发数据和资源迁移。"
+      },
+      "references": [
+        {
+          "title": "Azure Resource Mover",
+          "url": "https://learn.microsoft.com/en-us/azure/resource-mover/overview"
+        }
+      ]
+    },
+    {
+      "id": "Q68",
+      "domainId": "compute",
+      "stem": "多台 VM 使用可用性集。管理员希望理解平台计划维护时为何不会必然同时重启全部实例。应主要关注哪个概念？",
+      "options": [
+        {
+          "id": "A",
+          "text": "Fault domains（故障域），并把它等同于计划维护批次"
+        },
+        {
+          "id": "B",
+          "text": "Update domains（更新域）"
+        },
+        {
+          "id": "C",
+          "text": "仅看单台 VM 的 CPU 核数"
+        },
+        {
+          "id": "D",
+          "text": "把可用性集误当成自动跨三个可用区"
+        }
+      ],
+      "correct": [
+        "B"
+      ],
+      "explanation": "可用性集通过更新域分散计划维护影响，故障域则面向底层共享故障风险；二者都不等于可用区。",
+      "optionExplanations": {
+        "A": "故障域侧重共享底层故障风险，不是该计划维护批次概念。",
+        "B": "更新域对应计划维护分批处理。",
+        "C": "CPU 数量不决定更新域分组。",
+        "D": "可用性集不等于跨可用区。"
+      },
+      "references": [
+        {
+          "title": "VM 可用性集",
+          "url": "https://learn.microsoft.com/en-us/azure/virtual-machines/availability-set-overview"
+        }
+      ]
+    },
+    {
+      "id": "Q69",
+      "domainId": "compute",
+      "stem": "VM 规模集的 Autoscale 最大实例数为 5，当前已为 5。某 CPU 扩容规则满足条件并请求增加 2 个实例。只考虑此容量限制，哪项准确？",
+      "options": [
+        {
+          "id": "A",
+          "text": "一定扩到 7，最大值只是提示"
+        },
+        {
+          "id": "B",
+          "text": "会自动升级所有 VM 规格而不增加实例"
+        },
+        {
+          "id": "C",
+          "text": "删除原规则才能继续运行现有实例"
+        },
+        {
+          "id": "D",
+          "text": "该自动缩放配置不会因这条规则把目标实例数提高到最大值 5 以上"
+        }
+      ],
+      "correct": [
+        "D"
+      ],
+      "explanation": "Autoscale 的容量上限约束其扩容目标；规则满足不代表可以忽略上限。这里不讨论管理员另行修改配置或其他独立容量机制。",
+      "optionExplanations": {
+        "A": "把容量上限误当成非约束性提示。",
+        "B": "横向缩放规则不会自动改成规格升级。",
+        "C": "达到上限不要求删除规则或停止现有实例。",
+        "D": "符合自动缩放容量限制。"
+      },
+      "references": [
+        {
+          "title": "VMSS 自动缩放",
+          "url": "https://learn.microsoft.com/en-us/azure/virtual-machine-scale-sets/virtual-machine-scale-sets-autoscale-overview"
+        }
+      ]
+    },
+    {
+      "id": "Q70",
+      "domainId": "compute",
+      "stem": "应用平台支持用托管身份从 ACR 拉取镜像。该注册表明确使用 RBAC Registry Permissions 模式，不是 ABAC 模式；网络正常。选择两项合适配置。",
+      "options": [
+        {
+          "id": "A",
+          "text": "为应用启用并指定用于拉取镜像的受支持托管身份"
+        },
+        {
+          "id": "B",
+          "text": "把注册表管理员密码写到公共代码仓库"
+        },
+        {
+          "id": "C",
+          "text": "在该注册表范围给拉取身份授予 AcrPull"
+        },
+        {
+          "id": "D",
+          "text": "只给该身份 Reader，假设管理可见即镜像可拉取"
+        },
+        {
+          "id": "E",
+          "text": "在应用标签里填写密码"
+        }
+      ],
+      "correct": [
+        "A",
+        "C"
+      ],
+      "explanation": "托管身份避免在应用内保存静态密码，但仍需相应仓库数据权限。题设限定 RBAC-only，因为启用 ABAC 仓库权限的注册表不沿用 AcrPull 的授权方式。",
+      "optionExplanations": {
+        "A": "建立平台可使用的身份。",
+        "B": "公开管理员密码泄露且远超拉取需要。",
+        "C": "RBAC-only 模式下授予拉取权限。",
+        "D": "管理平面 Reader 不等于镜像数据访问。",
+        "E": "标签不安全地暴露秘密，也不是拉取授权配置。"
+      },
+      "references": [
+        {
+          "title": "ACR 身份与权限模式",
+          "url": "https://learn.microsoft.com/en-us/azure/container-registry/container-registry-troubleshoot-login-authn-authz"
+        }
+      ]
+    },
+    {
+      "id": "Q71",
+      "domainId": "compute",
+      "stem": "镜像仓库登录服务器明确为 trainingregistry.azurecr.io，repository 为 team/worker，tag 为 v2。运行平台要求完整镜像引用。应使用哪个？",
+      "options": [
+        {
+          "id": "A",
+          "text": "team/worker，省略服务器和版本"
+        },
+        {
+          "id": "B",
+          "text": "trainingregistry.azurecr.io/team/worker:v2"
+        },
+        {
+          "id": "C",
+          "text": "https://trainingregistry.azurecr.io/v2/tag/team"
+        },
+        {
+          "id": "D",
+          "text": "v2:team/worker:trainingregistry"
+        }
+      ],
+      "correct": [
+        "B"
+      ],
+      "explanation": "完整镜像引用由注册表登录服务器、仓库路径和标签组成。它不是普通网页 URL；实际还要确保镜像存在以及身份、网络可用。",
+      "optionExplanations": {
+        "A": "不足以明确本题指定的注册表与版本。",
+        "B": "正确表达 loginServer/repository:tag。",
+        "C": "不是运行平台所需镜像引用格式。",
+        "D": "字段顺序及分隔符错误。"
+      },
+      "references": [
+        {
+          "title": "ACR 注册表和镜像概念",
+          "url": "https://learn.microsoft.com/en-us/azure/container-registry/container-registry-concepts"
+        }
+      ]
+    },
+    {
+      "id": "Q72",
+      "domainId": "compute",
+      "stem": "两个 Linux 容器部署在同一个 ACI 容器组中，一个提供 8080 端口服务，另一个要访问它。不要求向组外公开此端口。哪项正确？",
+      "options": [
+        {
+          "id": "A",
+          "text": "必须为每个容器购买一个公网 IP"
+        },
+        {
+          "id": "B",
+          "text": "组内容器只能经互联网互相访问"
+        },
+        {
+          "id": "C",
+          "text": "同组共享网络，可通过 localhost:8080 访问已监听的服务"
+        },
+        {
+          "id": "D",
+          "text": "给两个容器起相同名称即可通信，不需要服务监听"
+        }
+      ],
+      "correct": [
+        "C"
+      ],
+      "explanation": "同一容器组共享网络，容器可通过 localhost 及相应端口通信；对外发布端口是另一项配置。本题限定 Linux 多容器组。",
+      "optionExplanations": {
+        "A": "组内访问不要求每容器独立公网 IP。",
+        "B": "忽略了组内共享网络。",
+        "C": "符合 ACI 容器组的网络模型。",
+        "D": "名称相同不能替代监听且也不是配置方式。"
+      },
+      "references": [
+        {
+          "title": "ACI 容器组",
+          "url": "https://learn.microsoft.com/en-us/azure/container-instances/container-instances-container-groups"
+        }
+      ]
+    },
+    {
+      "id": "Q73",
+      "domainId": "compute",
+      "stem": "案例 C：团队的 API 运行在 Container Apps，管理站点运行在 App Service。API 需要把 10% HTTP 流量给已验证的新 revision，旧 revision 保留 90%。平台和入口均支持该配置。应怎样发布？",
+      "options": [
+        {
+          "id": "A",
+          "text": "使用多 revision 模式，并配置新旧 revision 的流量权重"
+        },
+        {
+          "id": "B",
+          "text": "使用仅保留一个活动 revision 的模式，同时声称旧版仍保持90%"
+        },
+        {
+          "id": "C",
+          "text": "只给新镜像打 Canary 标签，不改变流量配置"
+        },
+        {
+          "id": "D",
+          "text": "只交换管理站点的 App Service 槽位，就认为 API revision 也同步分流"
+        }
+      ],
+      "correct": [
+        "A"
+      ],
+      "explanation": "Container Apps 的多 revision 与流量分配可支持渐进发布；流量权重属于平台配置，不由镜像标签文字自动实现。",
+      "optionExplanations": {
+        "A": "保留两个可服务版本并按权重分流。",
+        "B": "没有同时提供所需的两个活动版本。",
+        "C": "镜像标签命名不自动改变入口路由。",
+        "D": "两个服务的发布机制独立，站点槽位不控制 API revision。"
+      },
+      "references": [
+        {
+          "title": "Container Apps revision 与发布",
+          "url": "https://learn.microsoft.com/en-us/azure/container-apps/revisions"
+        }
+      ]
+    },
+    {
+      "id": "Q74",
+      "domainId": "compute",
+      "stem": "沿用案例 C。某测试 API 使用受支持的 HTTP 事件驱动缩放，希望空闲时可缩到零，且允许冷启动。应检查哪项最直接？",
+      "options": [
+        {
+          "id": "A",
+          "text": "把 minReplicas 固定为 3"
+        },
+        {
+          "id": "B",
+          "text": "仅给应用改名为 Serverless"
+        },
+        {
+          "id": "C",
+          "text": "只调整数据库标签"
+        },
+        {
+          "id": "D",
+          "text": "设置 minReplicas 为 0，并保留能从零激活的正确 HTTP 缩放配置"
+        }
+      ],
+      "correct": [
+        "D"
+      ],
+      "explanation": "副本最小值决定是否保留常驻副本，同时需有适当触发规则才能从零激活。缩到零不是无条件的零总成本承诺。",
+      "optionExplanations": {
+        "A": "最少 3 副本不允许缩到零。",
+        "B": "名称不改变缩放规则。",
+        "C": "标签不激活容器副本。",
+        "D": "满足空闲缩零及后续激活的前提。"
+      },
+      "references": [
+        {
+          "title": "Container Apps 缩放",
+          "url": "https://learn.microsoft.com/en-us/azure/container-apps/scale-app"
+        }
+      ]
+    },
+    {
+      "id": "Q75",
+      "domainId": "compute",
+      "stem": "沿用案例 C。管理站点当前为 Free 计划，要求按指标自动扩展实例，并配置计划性的自定义应用备份到自己的 Storage 容器。其他支持条件均满足。选择两项适当措施。",
+      "options": [
+        {
+          "id": "A",
+          "text": "升级到支持所需功能的 Standard 计划，并配置指标自动缩放"
+        },
+        {
+          "id": "B",
+          "text": "仅保持 Free 计划，假设配置指标规则就能获得所有计划级功能"
+        },
+        {
+          "id": "C",
+          "text": "给自定义备份配置合适的存储账户/容器与计划"
+        },
+        {
+          "id": "D",
+          "text": "把平台自动备份当作已配置到自己容器的自定义备份"
+        },
+        {
+          "id": "E",
+          "text": "假定所有类型和版本的外部数据库都会随应用备份自动受保护"
+        }
+      ],
+      "correct": [
+        "A",
+        "C"
+      ],
+      "explanation": "计划层级影响应用伸缩功能。题设选择的是自定义备份，需要相应存储目标与配置；不要与支持计划中的平台自动备份混淆。",
+      "optionExplanations": {
+        "A": "Standard 可作为满足指标缩放需要的计划选择。",
+        "B": "计划能力需要先满足，不能靠规则绕过。",
+        "C": "对应自定义计划备份的存储和调度配置。",
+        "D": "自动备份不等于题设要求的自有存储目标配置。",
+        "E": "应用备份不保证覆盖任意外部数据库，应另核对支持及数据库保护。"
+      },
+      "references": [
+        {
+          "title": "App Service 自定义备份",
+          "url": "https://learn.microsoft.com/en-us/azure/app-service/manage-backup"
+        }
+      ]
+    },
+    {
+      "id": "Q76",
+      "domainId": "compute",
+      "stem": "沿用案例 C。App Service 已使用支持自定义域名 HTTPS 的计划。要让管理站点以自己的域名安全访问，选择两项需要落实的配置。",
+      "options": [
+        {
+          "id": "A",
+          "text": "只创建 DNS 记录，不在 App Service 添加域名映射"
+        },
+        {
+          "id": "B",
+          "text": "配置该域名的 DNS、完成所有权验证并映射到应用"
+        },
+        {
+          "id": "C",
+          "text": "仅上传匹配域名的证书，不建立 TLS 绑定"
+        },
+        {
+          "id": "D",
+          "text": "配置与该域名匹配、有效的证书及 TLS 绑定"
+        },
+        {
+          "id": "E",
+          "text": "继续使用只能服务默认域名的证书，不核对自定义域名匹配"
+        }
+      ],
+      "correct": [
+        "B",
+        "D"
+      ],
+      "explanation": "域名映射解决请求到达哪个应用，证书绑定解决该域名的 TLS 身份与加密。二者不能互相替代。证书来源还需符合所选方式的条件。",
+      "optionExplanations": {
+        "A": "仅解析到服务不等于应用已接受该自定义主机名。",
+        "B": "建立域名解析、归属验证及应用映射。",
+        "C": "证书存在不代表完成自定义域名绑定。",
+        "D": "提供该域名所需 TLS 配置。",
+        "E": "证书需与实际访问域名匹配。"
+      },
+      "references": [
+        {
+          "title": "App Service 自定义域名 TLS",
+          "url": "https://learn.microsoft.com/en-us/azure/app-service/configure-ssl-bindings"
+        }
+      ]
+    },
+    {
+      "id": "Q77",
+      "domainId": "network",
+      "stem": "普通 Azure IPv4 子网为 /27，暂不考虑其他资源额外占用。扣除 Azure 固定保留地址后，最多有多少地址可分配给资源？",
+      "options": [
+        {
+          "id": "A",
+          "text": "32"
+        },
+        {
+          "id": "B",
+          "text": "30"
+        },
+        {
+          "id": "C",
+          "text": "27"
+        },
+        {
+          "id": "D",
+          "text": "24"
+        }
+      ],
+      "correct": [
+        "C"
+      ],
+      "explanation": "/27 总共 32 个地址，Azure 保留前四个与最后一个，共 5 个，所以可分配 27 个。实际服务还可能对最小子网和容量有额外要求。",
+      "optionExplanations": {
+        "A": "未扣除 Azure 保留地址。",
+        "B": "只扣两端地址，忽略 Azure 额外保留。",
+        "C": "32 减去 5 等于 27。",
+        "D": "不是普通 Azure 子网的固定扣减结果。"
+      },
+      "references": [
+        {
+          "title": "Azure 子网保留地址",
+          "url": "https://learn.microsoft.com/en-us/azure/virtual-network/virtual-networks-faq"
+        }
+      ]
+    },
+    {
+      "id": "Q78",
+      "domainId": "network",
+      "stem": "应用 VM 不需要公网入站 IP，但要通过一个固定 IPv4 出口访问互联网供应商白名单。没有将该流量强制路由到 NVA 的 UDR。以下方案哪个最直接？",
+      "options": [
+        {
+          "id": "A",
+          "text": "给子网关联配置了静态公网 IP 的受支持 NAT Gateway，并核对其他网络条件"
+        },
+        {
+          "id": "B",
+          "text": "只给 VM 增加 Private DNS 记录"
+        },
+        {
+          "id": "C",
+          "text": "只修改 VM 标签为 PublicIP"
+        },
+        {
+          "id": "D",
+          "text": "仅新建未关联到子网的公网 IP"
+        }
+      ],
+      "correct": [
+        "A"
+      ],
+      "explanation": "NAT Gateway 可为关联子网提供显式互联网出站及稳定公网源地址。它不是公网入站发布机制，NSG 和路由条件仍需符合。",
+      "optionExplanations": {
+        "A": "匹配固定出口且不要求每台 VM 公网入站 IP。",
+        "B": "DNS 记录不执行出站地址转换。",
+        "C": "标签不建立出站路径。",
+        "D": "未关联使用的地址不会自动成为 VM 出口。"
+      },
+      "references": [
+        {
+          "title": "NAT Gateway 出站与静态 IP",
+          "url": "https://learn.microsoft.com/en-us/azure/nat-gateway/faq"
+        }
+      ]
+    },
+    {
+      "id": "Q79",
+      "domainId": "network",
+      "stem": "管理员希望通过 Azure 门户管理没有公网 IP 的 VM，不向互联网直接开放该 VM 的 RDP/SSH。Bastion SKU、网络和登录权限均满足。哪个服务符合？",
+      "options": [
+        {
+          "id": "A",
+          "text": "给每台目标 VM 增加公网 IP 并向互联网直接开放3389/22"
+        },
+        {
+          "id": "B",
+          "text": "使用公共 Load Balancer 入站 NAT 直接把互联网管理端口暴露给 VM"
+        },
+        {
+          "id": "C",
+          "text": "只创建到 VM 私有 IP 的 DNS 名称，不建立远程会话通路"
+        },
+        {
+          "id": "D",
+          "text": "Azure Bastion，通过目标 VM 的私有 IP 建立管理连接"
+        }
+      ],
+      "correct": [
+        "D"
+      ],
+      "explanation": "Bastion 可通过目标 VM 的私有 IP 提供 RDP/SSH 管理连接，目标 VM 不需要自己的公网 IP。不能由此推断所有 Bastion 部署自身也都不需要公网 IP。",
+      "optionExplanations": {
+        "A": "违反目标 VM 不直接暴露管理端口的要求。",
+        "B": "仍直接发布互联网管理端口，不是所需门户管理方案。",
+        "C": "解析不替代可用的管理会话通路。",
+        "D": "符合目标 VM 私有管理连接要求。"
+      },
+      "references": [
+        {
+          "title": "Azure Bastion 连接 FAQ",
+          "url": "https://learn.microsoft.com/en-us/azure/bastion/bastion-faq"
+        }
+      ]
+    },
+    {
+      "id": "Q80",
+      "domainId": "network",
+      "stem": "同一 VNet 内 Web 和数据库 VM 地址可能变化，团队想通过逻辑分组简化 NSG 规则。选择两项合适措施。",
+      "options": [
+        {
+          "id": "A",
+          "text": "把相应 NIC 加入 Web、DB Application Security Groups"
+        },
+        {
+          "id": "B",
+          "text": "用 Entra 用户安全组直接代替 NIC 网络成员资格"
+        },
+        {
+          "id": "C",
+          "text": "在 NSG 支持的源和目标字段引用相应 ASG"
+        },
+        {
+          "id": "D",
+          "text": "认为只创建 ASG、不配置规则就自动放行所有流量"
+        },
+        {
+          "id": "E",
+          "text": "把不同 VNet 的 NIC 混入同一个 ASG 而不考虑约束"
+        }
+      ],
+      "correct": [
+        "A",
+        "C"
+      ],
+      "explanation": "ASG 对 NIC 做应用逻辑分组，NSG 再引用分组表达流量策略。ASG 不是 Entra 用户组，也不自带“全部允许”的网络规则。",
+      "optionExplanations": {
+        "A": "让 VM 网络接口属于明确的逻辑组。",
+        "B": "身份用户组与 ASG 网络成员是不同对象。",
+        "C": "用 ASG 表达 NSG 流量条件。",
+        "D": "缺少相应规则不会自动形成所需许可。",
+        "E": "ASG 成员 NIC 存在同 VNet 等约束。"
+      },
+      "references": [
+        {
+          "title": "Application Security Groups",
+          "url": "https://learn.microsoft.com/en-us/azure/virtual-network/application-security-groups"
+        }
+      ]
+    },
+    {
+      "id": "Q81",
+      "domainId": "network",
+      "stem": "你已在 Azure DNS 创建公共区域及 www 记录，但域名注册商仍把该域委派给旧 DNS 服务商。其他前提正常。互联网查询仍走旧服务，应该做什么？",
+      "options": [
+        {
+          "id": "A",
+          "text": "只给区域增加 Reader 角色"
+        },
+        {
+          "id": "B",
+          "text": "在注册商/父区域把域委派到该 Azure DNS 区域分配的名称服务器，并验证委派"
+        },
+        {
+          "id": "C",
+          "text": "创建一个同名 Private DNS 区域就自动替换公网委派"
+        },
+        {
+          "id": "D",
+          "text": "在 VM 上清除日志后域就会改委派"
+        }
+      ],
+      "correct": [
+        "B"
+      ],
+      "explanation": "创建区域和完成公共 DNS 委派是两步。需要让父级权威记录指向实际承载该域的名称服务器，并考虑 DNS 缓存与生效时间。",
+      "optionExplanations": {
+        "A": "资源管理角色不修改互联网父级委派。",
+        "B": "修复查询仍指向旧权威服务的根因。",
+        "C": "私有区域不替代公网域名委派。",
+        "D": "VM 日志不控制注册商委派。"
+      },
+      "references": [
+        {
+          "title": "公共域委派到 Azure DNS",
+          "url": "https://learn.microsoft.com/en-us/azure/dns/dns-delegate-domain-azure-dns"
+        }
+      ]
+    },
+    {
+      "id": "Q82",
+      "domainId": "network",
+      "stem": "希望某 VNet 中支持的 VM 主网卡名称记录，随 VM 生命周期自动维护到一个 Private DNS 区域。该 VNet 没有其他自动注册区域。应配置什么？",
+      "options": [
+        {
+          "id": "A",
+          "text": "只给区域加 AutoRegister 标签"
+        },
+        {
+          "id": "B",
+          "text": "只做公网域委派"
+        },
+        {
+          "id": "C",
+          "text": "给 VNet 建立该私有区域链接，并启用 auto registration"
+        },
+        {
+          "id": "D",
+          "text": "仅启用 Blob 版本控制"
+        }
+      ],
+      "correct": [
+        "C"
+      ],
+      "explanation": "私有 DNS 自动注册通过 VNet 链接开启，主要面向 VM 主 NIC 的记录，不自动覆盖任意 Azure 服务或所有 NIC。",
+      "optionExplanations": {
+        "A": "标签不启用自动注册。",
+        "B": "公网域委派不负责私有 VM 自动记录。",
+        "C": "对应 VM 自动注册功能的配置入口。",
+        "D": "Blob 版本控制不是 DNS 功能。"
+      },
+      "references": [
+        {
+          "title": "Private DNS 自动注册",
+          "url": "https://learn.microsoft.com/en-us/azure/dns/private-dns-autoregistration"
+        }
+      ]
+    },
+    {
+      "id": "Q83",
+      "domainId": "network",
+      "stem": "VNet 的自定义 DNS 服务器已改成新的可达地址，现有 VM 使用 Azure DHCP 配置且没有 NIC/系统手工覆盖。VM 暂时仍使用旧 DNS。应优先检查什么？",
+      "options": [
+        {
+          "id": "A",
+          "text": "按支持方式让 VM 更新 DHCP/DNS 配置，例如重启后核对实际解析器"
+        },
+        {
+          "id": "B",
+          "text": "给该 VM 分配 Owner 就会立即换 DNS"
+        },
+        {
+          "id": "C",
+          "text": "给磁盘加密后 DNS 才能更新"
+        },
+        {
+          "id": "D",
+          "text": "把私有 IP 改成公网标签就会更新"
+        }
+      ],
+      "correct": [
+        "A"
+      ],
+      "explanation": "VNet DNS 配置变化后，已有 VM 需获取更新后的配置，不能仅凭门户设置已保存就认定来宾系统已使用新解析器。也应检查缓存及解析链。",
+      "optionExplanations": {
+        "A": "刷新配置并验证来宾实际状态。",
+        "B": "角色不更新 DHCP 获取的 DNS 设置。",
+        "C": "磁盘加密不控制 DNS 配置。",
+        "D": "标签不改变 VM 网络租约。"
+      },
+      "references": [
+        {
+          "title": "管理 VNet DNS 配置",
+          "url": "https://learn.microsoft.com/en-us/azure/virtual-network/manage-virtual-network"
+        }
+      ]
+    },
+    {
+      "id": "Q84",
+      "domainId": "network",
+      "stem": "要用 Standard Load Balancer 将公网 TCP 443 分发到私网后端 TCP 8443。探测、网络与应用支持条件满足。哪个配置概念最准确？",
+      "options": [
+        {
+          "id": "A",
+          "text": "仅配置前端 IP 和后端池，不建立负载均衡规则"
+        },
+        {
+          "id": "B",
+          "text": "只创建 HTTP 路径重写规则，假设四层 LB 会自动处理"
+        },
+        {
+          "id": "C",
+          "text": "只建 DNS A 记录，假设它完成端口转换和健康筛选"
+        },
+        {
+          "id": "D",
+          "text": "配置前端 IP、后端池、健康探测及对应 TCP 负载均衡规则"
+        }
+      ],
+      "correct": [
+        "D"
+      ],
+      "explanation": "Load Balancer 通过前端、后端池及规则表达四层流量分发，探测决定后端新连接资格。DNS 本身不执行该端口映射。",
+      "optionExplanations": {
+        "A": "没有规则表达前端443到后端8443的流量关系。",
+        "B": "该四层 LB 配置不是 HTTP 路径重写机制。",
+        "C": "DNS 不做端口映射或后端健康筛选。",
+        "D": "包含该负载均衡流量路径需要的关键对象。"
+      },
+      "references": [
+        {
+          "title": "Azure Load Balancer 概述",
+          "url": "https://learn.microsoft.com/en-us/azure/load-balancer/load-balancer-overview"
+        }
+      ]
+    },
+    {
+      "id": "Q85",
+      "domainId": "network",
+      "stem": "需要对一台 Azure VM 的指定 TCP 新连接五元组，判断安全规则是否允许，并找出命中的 NSG 或安全管理规则。权限和功能前提满足。哪个工具最直接？",
+      "options": [
+        {
+          "id": "A",
+          "text": "Network Watcher Next hop，仅查看选中的路由下一跳"
+        },
+        {
+          "id": "B",
+          "text": "Network Watcher IP flow verify"
+        },
+        {
+          "id": "C",
+          "text": "只查看 DNS 区域 A 记录"
+        },
+        {
+          "id": "D",
+          "text": "只查看 VM 的 CPU 指标"
+        }
+      ],
+      "correct": [
+        "B"
+      ],
+      "explanation": "IP flow verify 根据流量方向、协议、地址和端口检查适用安全规则，返回允许/拒绝及相关规则。它不等于验证应用、DNS及完整网络路径都正常。",
+      "optionExplanations": {
+        "A": "路由下一跳检查不直接回答安全规则匹配问题。",
+        "B": "对应给定流量的规则匹配检查。",
+        "C": "DNS 不计算给定五元组是否被 NSG 阻止。",
+        "D": "CPU 不是安全规则匹配结果。"
+      },
+      "references": [
+        {
+          "title": "IP flow verify",
+          "url": "https://learn.microsoft.com/en-us/azure/network-watcher/ip-flow-verify-overview"
+        }
+      ]
+    },
+    {
+      "id": "Q86",
+      "domainId": "network",
+      "stem": "管理员怀疑去某目标 IP 的流量被 UDR 引到了错误 NVA，希望查看选中的下一跳类型、地址和相关路由表。哪个工具最直接？",
+      "options": [
+        {
+          "id": "A",
+          "text": "IP flow verify，仅查询安全规则允许或拒绝"
+        },
+        {
+          "id": "B",
+          "text": "只看 VM 应用进程是否运行"
+        },
+        {
+          "id": "C",
+          "text": "Network Watcher Next hop"
+        },
+        {
+          "id": "D",
+          "text": "只核对容器镜像是否存在"
+        }
+      ],
+      "correct": [
+        "C"
+      ],
+      "explanation": "Next hop 用于查看指定目标的路由下一跳及相关路由表，适合确认流量是否被导向预期路径。它不单独证明 NVA 应用处理和回程也都正常。",
+      "optionExplanations": {
+        "A": "规则过滤检查不等于路由下一跳查询。",
+        "B": "应用进程状态不显示 Azure 所选路由。",
+        "C": "与需要查看的路由信息直接对应。",
+        "D": "镜像存在不决定 VM 到目标 IP 的路由。"
+      },
+      "references": [
+        {
+          "title": "Network Watcher Next hop",
+          "url": "https://learn.microsoft.com/en-us/azure/network-watcher/next-hop-overview"
+        }
+      ]
+    },
+    {
+      "id": "Q87",
+      "domainId": "network",
+      "stem": "案例 D：Hub 与 App VNet 已双向对等互连。Hub 内有 Blob 专用终结点，记录正确的 Private DNS 区域只链接了 Hub。App VM 用 Azure 提供的 DNS，能到达私有 IP，但名称仍解析到公共 IP。应如何修复？",
+      "options": [
+        {
+          "id": "A",
+          "text": "认为对等互连会自动共享私有 DNS 链接，继续等待即可"
+        },
+        {
+          "id": "B",
+          "text": "轮换 Blob 密钥代替 DNS 修复"
+        },
+        {
+          "id": "C",
+          "text": "把 VM 公网端口全部开放"
+        },
+        {
+          "id": "D",
+          "text": "把所需 Private DNS 区域也链接到 App VNet，核对解析结果"
+        }
+      ],
+      "correct": [
+        "D"
+      ],
+      "explanation": "网络可达和 DNS 区域可见是两个条件。对等互连不自动使另一个 VNet 获得私有 DNS 区域链接；本题使用 Azure DNS，新增正确解析链接即可针对根因处理。",
+      "optionExplanations": {
+        "A": "把对等互连误当成 DNS 链接传播。",
+        "B": "密钥不改变解析结果。",
+        "C": "公网入站放行不修复私有域名解析。",
+        "D": "使 App VNet 能查询对应区域记录。"
+      },
+      "references": [
+        {
+          "title": "Private DNS VNet 链接",
+          "url": "https://learn.microsoft.com/en-us/azure/dns/private-dns-virtual-network-links"
+        }
+      ]
+    },
+    {
+      "id": "Q88",
+      "domainId": "network",
+      "stem": "沿用案例 D。后续设计要求经一台 NVA 转发。UDR、对等互连转发许可、回程及过滤均已正确，但 NVA 的 Azure NIC IP forwarding 与来宾系统转发都关闭。选择两项应落实的措施。",
+      "options": [
+        {
+          "id": "A",
+          "text": "启用承担转发的 Azure NIC 的 IP forwarding"
+        },
+        {
+          "id": "B",
+          "text": "只给 NVA 改显示名称"
+        },
+        {
+          "id": "C",
+          "text": "在来宾系统/网络设备内启用并正确配置所需转发"
+        },
+        {
+          "id": "D",
+          "text": "删除所有日志以让路由自动恢复"
+        },
+        {
+          "id": "E",
+          "text": "只启用私有 DNS 自动注册"
+        }
+      ],
+      "correct": [
+        "A",
+        "C"
+      ],
+      "explanation": "Azure NIC 允许转发与来宾系统实际转发属于不同层，两者都可能阻断经 NVA 的流量。题设已排除其他常见路径条件。",
+      "optionExplanations": {
+        "A": "放开 Azure NIC 层面的转发能力。",
+        "B": "名称不改变数据包处理。",
+        "C": "让 NVA 系统真正承担转发。",
+        "D": "删除日志不启用转发。",
+        "E": "DNS 注册不处理转发数据包。"
+      },
+      "references": [
+        {
+          "title": "Azure NIC IP forwarding",
+          "url": "https://learn.microsoft.com/en-us/azure/virtual-network/virtual-network-network-interface"
+        }
+      ]
+    },
+    {
+      "id": "Q89",
+      "domainId": "network",
+      "stem": "沿用案例 D。管理员删除一条允许 SSH 的 NSG 规则，新的 SSH 连接已被拒绝，但原有 SSH 会话仍保持。没有其他放行机制。哪项解释最准确？",
+      "options": [
+        {
+          "id": "A",
+          "text": "只要旧连接还在就证明新规则无效"
+        },
+        {
+          "id": "B",
+          "text": "NSG 有状态，规则变化不保证立即中断已建立流；应分别验证新连接与现有会话"
+        },
+        {
+          "id": "C",
+          "text": "SSH 天然不受 NSG 控制"
+        },
+        {
+          "id": "D",
+          "text": "删除规则后 Azure 必须重启 VM 才能生效"
+        }
+      ],
+      "correct": [
+        "B"
+      ],
+      "explanation": "NSG 跟踪连接状态，规则更新作用于新连接，已有会话不必立刻断开。若目标是撤销现有会话，还需处理对应连接或会话。",
+      "optionExplanations": {
+        "A": "忽略了有状态流记录。",
+        "B": "能同时解释新连接拒绝和旧连接存续。",
+        "C": "SSH 的 TCP 流量同样受安全规则约束。",
+        "D": "不能把重启 VM 当作规则生效的普遍前提。"
+      },
+      "references": [
+        {
+          "title": "NSG 状态与规则更新",
+          "url": "https://learn.microsoft.com/en-us/azure/virtual-network/network-security-groups-overview"
+        }
+      ]
+    },
+    {
+      "id": "Q90",
+      "domainId": "network",
+      "stem": "沿用案例 D。新增后端的 HTTP 健康探测已能到达监听服务，但探测路径总返回 302 跳转到登录页。团队不希望把登录能力当作探测认证步骤。应怎样调整？",
+      "options": [
+        {
+          "id": "A",
+          "text": "将端口设为一个没有监听的随机值"
+        },
+        {
+          "id": "B",
+          "text": "只增加一个 Reader 角色"
+        },
+        {
+          "id": "C",
+          "text": "使用正确、可达且无需交互登录、健康时返回 HTTP 200 的探测路径"
+        },
+        {
+          "id": "D",
+          "text": "认为所有 3xx 都等同于健康的 HTTP 探测响应"
+        }
+      ],
+      "correct": [
+        "C"
+      ],
+      "explanation": "HTTP/HTTPS 探测需要满足健康响应规则，302 登录跳转不能当作 HTTP 200。探测路径应反映服务所需的健康状态，且不能依赖交互认证。",
+      "optionExplanations": {
+        "A": "未监听端口无法正常响应。",
+        "B": "资源角色不修复应用 HTTP 响应。",
+        "C": "修复已知的探测响应问题。",
+        "D": "重定向不等同于要求的成功响应。"
+      },
+      "references": [
+        {
+          "title": "Load Balancer HTTP 探测",
+          "url": "https://learn.microsoft.com/en-us/azure/load-balancer/load-balancer-custom-probe-overview"
+        }
+      ]
+    },
+    {
+      "id": "Q91",
+      "domainId": "monitor",
+      "stem": "工作区已有 Heartbeat 表，含 TimeGenerated 和 Computer。需要统计最近 15 分钟每台计算机的记录数。以下哪条 KQL 最符合要求？查询仅供阅读。",
+      "options": [
+        {
+          "id": "A",
+          "text": "Heartbeat | summarize Records=count()"
+        },
+        {
+          "id": "B",
+          "text": "Heartbeat | where TimeGenerated >= ago(15m) | summarize Records=count() by Computer"
+        },
+        {
+          "id": "C",
+          "text": "Heartbeat | where TimeGenerated < ago(15m) | summarize Records=count() by Computer"
+        },
+        {
+          "id": "D",
+          "text": "Heartbeat | take 15"
+        }
+      ],
+      "correct": [
+        "B"
+      ],
+      "explanation": "先按时间筛选，再按 Computer 分组计数。结果表示已采集到的心跳记录，不能仅凭该计数证明应用层完整健康。",
+      "optionExplanations": {
+        "A": "没有限制时间，也没有按计算机分组。",
+        "B": "同时完成时间筛选和分组计数。",
+        "C": "选择了早于窗口的数据，方向相反。",
+        "D": "取若干行不等于统计 15 分钟。"
+      },
+      "references": [
+        {
+          "title": "KQL 筛选与常用操作符",
+          "url": "https://learn.microsoft.com/en-us/kusto/query/tutorials/learn-common-operators"
+        }
+      ]
+    },
+    {
+      "id": "Q92",
+      "domainId": "monitor",
+      "stem": "用于本题的 Perf 输入已筛好时间和计数器，只有三行：(Computer=A, CounterValue=10)、(A,30)、(B,80)。执行 `Perf | summarize AvgValue=avg(CounterValue) by Computer`，结果应是什么？",
+      "options": [
+        {
+          "id": "A",
+          "text": "只有一行 A=120"
+        },
+        {
+          "id": "B",
+          "text": "A=2，B=1"
+        },
+        {
+          "id": "C",
+          "text": "A=40，B=80"
+        },
+        {
+          "id": "D",
+          "text": "A=20，B=80"
+        }
+      ],
+      "correct": [
+        "D"
+      ],
+      "explanation": "summarize 按 Computer 分组后分别求均值，A 为 (10+30)/2=20，B 为 80。题设输入为示意，不表示真实工作区默认只有这三行。",
+      "optionExplanations": {
+        "A": "混淆了分组和所有数值总和。",
+        "B": "这是各组行数，不是 avg 的结果。",
+        "C": "A 的 40 是和而非均值。",
+        "D": "正确按组分别计算平均值。"
+      },
+      "references": [
+        {
+          "title": "KQL summarize",
+          "url": "https://learn.microsoft.com/en-us/kusto/query/summarize-operator"
+        }
+      ]
+    },
+    {
+      "id": "Q93",
+      "domainId": "monitor",
+      "stem": "一台尚未安装来宾采集代理的 Azure VM 已能看到平台 Percentage CPU 指标，但工作区没有来宾应用日志。哪项判断正确？",
+      "options": [
+        {
+          "id": "A",
+          "text": "平台指标与来宾日志采集不同；看到 CPU 不证明已配置来宾日志收集"
+        },
+        {
+          "id": "B",
+          "text": "平台 CPU 存在就证明所有应用日志已进工作区"
+        },
+        {
+          "id": "C",
+          "text": "所有 VM 日志都默认永久保存到任何工作区"
+        },
+        {
+          "id": "D",
+          "text": "给 VM 增加标签就能补齐所有来宾日志"
+        }
+      ],
+      "correct": [
+        "A"
+      ],
+      "explanation": "Azure 可提供平台级监视数据，来宾操作系统、性能计数器或应用数据还需相应采集配置和目的地。不能把一种监视信号外推为全部数据已采集。",
+      "optionExplanations": {
+        "A": "准确区分平台与来宾数据路径。",
+        "B": "CPU 指标不证明应用日志采集完成。",
+        "C": "没有默认向任意工作区永久采集全部日志的承诺。",
+        "D": "标签不替代采集代理或规则。"
+      },
+      "references": [
+        {
+          "title": "VM 监视数据采集",
+          "url": "https://learn.microsoft.com/en-us/azure/azure-monitor/vm/monitor-virtual-machine-data-collection"
+        }
+      ]
+    },
+    {
+      "id": "Q94",
+      "domainId": "monitor",
+      "stem": "需要把受支持 Windows VM 的指定来宾性能计数器送入 Log Analytics，VM 身份、网络和其他前提正常。选择两项配套措施。",
+      "options": [
+        {
+          "id": "A",
+          "text": "只配 VM 平台指标诊断设置，假设它能代替来宾计数器采集"
+        },
+        {
+          "id": "B",
+          "text": "仅关联一个没有所需数据源和目标的空规则"
+        },
+        {
+          "id": "C",
+          "text": "安装并正确配置 Azure Monitor Agent"
+        },
+        {
+          "id": "D",
+          "text": "创建包含数据源和目标的 DCR，并正确关联到 VM"
+        },
+        {
+          "id": "E",
+          "text": "只装 AMA，不提供任何所需的 DCR 配置"
+        }
+      ],
+      "correct": [
+        "C",
+        "D"
+      ],
+      "explanation": "AMA 按关联的 Data Collection Rule 收集指定数据并发送到目标。数据源、关联关系和目标需要一致，装了代理不代表所有数据都自动入库。",
+      "optionExplanations": {
+        "A": "平台指标导出不等于收集来宾性能计数器。",
+        "B": "空规则未定义要收集和投递的数据。",
+        "C": "提供来宾采集执行组件。",
+        "D": "定义收什么、送哪里以及规则作用对象。",
+        "E": "代理安装不替代本题所需数据源与目的地规则。"
+      },
+      "references": [
+        {
+          "title": "AMA 与 DCR",
+          "url": "https://learn.microsoft.com/en-us/azure/azure-monitor/vm/monitor-virtual-machine-data-collection"
+        }
+      ]
+    },
+    {
+      "id": "Q95",
+      "domainId": "monitor",
+      "stem": "计划维护期间只想暂停某资源组告警的通知动作，告警规则继续评估，维护窗口结束后自动恢复通知。应优先采用什么？",
+      "options": [
+        {
+          "id": "A",
+          "text": "停用所有告警规则，假设仍保留相同的告警评估与触发"
+        },
+        {
+          "id": "B",
+          "text": "对指定范围和时间配置抑制 Action Group 的 Alert processing rule"
+        },
+        {
+          "id": "C",
+          "text": "永久删除大家共用的 Action Group"
+        },
+        {
+          "id": "D",
+          "text": "只给资源组加 Maintenance 标签而不配置处理规则"
+        }
+      ],
+      "correct": [
+        "B"
+      ],
+      "explanation": "告警处理规则可以按范围、过滤和计划抑制操作组，不必停止告警产生。需要核对适用范围及时区，避免影响窗口外资源。",
+      "optionExplanations": {
+        "A": "停用规则不满足继续评估并生成告警的要求。",
+        "B": "针对通知动作而非停止规则评估。",
+        "C": "会影响窗口外或其他资源的通知且不能按窗口恢复。",
+        "D": "普通标签本身不会执行通知抑制。"
+      },
+      "references": [
+        {
+          "title": "告警处理规则",
+          "url": "https://learn.microsoft.com/en-us/azure/azure-monitor/alerts/alerts-processing-rules"
+        }
+      ]
+    },
+    {
+      "id": "Q96",
+      "domainId": "monitor",
+      "stem": "某 CPU 告警只在评估窗口的 Average 严格大于 90% 时触发。该窗口只有五个等权有效样本：95、55、55、55、55，没有空值和其他条件。为什么这次不触发？",
+      "options": [
+        {
+          "id": "A",
+          "text": "只要出现过 95 就一定触发，Average 配置无效"
+        },
+        {
+          "id": "B",
+          "text": "Average 自动等于最大样本"
+        },
+        {
+          "id": "C",
+          "text": "必须修改 DNS 后指标才能求均值"
+        },
+        {
+          "id": "D",
+          "text": "该窗口平均值为 63%，不超过 90%；最大值 95% 不等于当前所选聚合"
+        }
+      ],
+      "correct": [
+        "D"
+      ],
+      "explanation": "不同聚合表达不同问题。这里使用算术平均，(95+55×4)/5=63；若业务要捕获峰值，应重新评估规则语义，而不是把平均值解释成最大值。",
+      "optionExplanations": {
+        "A": "忽略了规则选择的聚合方式。",
+        "B": "Average 与 Max 是不同聚合。",
+        "C": "DNS 不是这组数的统计前提。",
+        "D": "计算和当前聚合条件一致。"
+      },
+      "references": [
+        {
+          "title": "Azure Monitor 指标聚合",
+          "url": "https://learn.microsoft.com/en-us/azure/azure-monitor/metrics/metrics-aggregation-explained"
+        }
+      ]
+    },
+    {
+      "id": "Q97",
+      "domainId": "monitor",
+      "stem": "团队按 Azure VM Backup 标准流程保护受支持的 Azure IaaS VM。下列哪种保管库类型直接用于编排和保存此类 VM 备份？",
+      "options": [
+        {
+          "id": "A",
+          "text": "Recovery Services vault，且满足区域、权限等保护前提"
+        },
+        {
+          "id": "B",
+          "text": "任意 Backup vault，不核对数据源支持，认为两种 vault 完全可互换"
+        },
+        {
+          "id": "C",
+          "text": "只启用 Site Recovery 复制，就认为已获得同样的 VM Backup 恢复点策略"
+        },
+        {
+          "id": "D",
+          "text": "只建 Blob 容器而不配置 Azure Backup"
+        }
+      ],
+      "correct": [
+        "A"
+      ],
+      "explanation": "Azure VM Backup 使用 Recovery Services vault。Backup vault 与 Recovery Services vault 都属于备份体系，但支持的数据源和功能不能直接互换。",
+      "optionExplanations": {
+        "A": "符合该 Azure VM 备份工作负载的保管库类型。",
+        "B": "两种保管库支持的数据源不同，不能任意互换。",
+        "C": "复制灾备与 VM 备份的恢复点及保留策略不是同一个机制。",
+        "D": "普通容器不等于已建立 VM 保护策略和恢复点。"
+      },
+      "references": [
+        {
+          "title": "Azure Backup 保管库与数据源",
+          "url": "https://learn.microsoft.com/en-us/azure/backup/backup-azure-backup-faq"
+        }
+      ]
+    },
+    {
+      "id": "Q98",
+      "domainId": "monitor",
+      "stem": "VM 备份策略原来仅保留每日恢复点 7 天。业务现在要求保留 30 天；20 天前所需的恢复点已经永久过期清理，且无任何其他副本。哪项正确？",
+      "options": [
+        {
+          "id": "A",
+          "text": "把策略改成 30 天会立刻重新生成已不存在的历史数据"
+        },
+        {
+          "id": "B",
+          "text": "修改 VM 显示名称就能恢复旧点"
+        },
+        {
+          "id": "C",
+          "text": "调整未来备份与保留策略并验证，但不能仅靠延长策略恢复已永久清理的历史点"
+        },
+        {
+          "id": "D",
+          "text": "删除剩余恢复点会让旧点自动出现"
+        }
+      ],
+      "correct": [
+        "C"
+      ],
+      "explanation": "备份保留需要提前规划。调整策略可影响后续和仍存在的适用恢复点，但不会凭空重建已永久不存在且无副本的数据。",
+      "optionExplanations": {
+        "A": "延长保留期不是时光回溯或数据重建。",
+        "B": "VM 名称不创造恢复点。",
+        "C": "分别处理未来策略与已经失去的数据。",
+        "D": "删除现有点只会减少可用恢复来源。"
+      },
+      "references": [
+        {
+          "title": "管理 Azure VM 备份与保留",
+          "url": "https://learn.microsoft.com/en-us/azure/backup/backup-azure-manage-vms"
+        }
+      ]
+    },
+    {
+      "id": "Q99",
+      "domainId": "monitor",
+      "stem": "案例 E：业务要求 RPO≤15 分钟、RTO≤45 分钟。本次演练假设故障发生于10:12，恢复出的最后有效数据时点为10:00，业务完整恢复于10:42；时间基准一致。结果如何？",
+      "options": [
+        {
+          "id": "A",
+          "text": "RPO=30 分钟、RTO=12 分钟，两者都不满足"
+        },
+        {
+          "id": "B",
+          "text": "数据损失窗口12分钟、业务恢复耗时30分钟，都满足给定目标"
+        },
+        {
+          "id": "C",
+          "text": "只看 VM 启动耗时，RPO 永远为0"
+        },
+        {
+          "id": "D",
+          "text": "RTO 必须等于备份间隔，所以无法判断"
+        }
+      ],
+      "correct": [
+        "B"
+      ],
+      "explanation": "RPO 衡量可接受的数据损失窗口，RTO 衡量恢复业务的时间目标。本次观测分别为12与30分钟，低于15与45分钟；一次演练通过不代表所有故障都保证通过。",
+      "optionExplanations": {
+        "A": "把数据损失窗口与恢复耗时对调。",
+        "B": "正确计算两种窗口并与目标比较。",
+        "C": "VM 启动不能证明数据零损失。",
+        "D": "备份间隔与业务恢复耗时不是同一量。"
+      },
+      "references": [
+        {
+          "title": "灾难恢复目标",
+          "url": "https://learn.microsoft.com/en-us/azure/reliability/disaster-recovery-overview"
+        }
+      ]
+    },
+    {
+      "id": "Q100",
+      "domainId": "monitor",
+      "stem": "沿用案例 E。为了让下次演练记录的 RTO 能反映业务恢复，团队应以哪种验证标准判定完成？",
+      "options": [
+        {
+          "id": "A",
+          "text": "只看到目标 VM 电源状态为 Running"
+        },
+        {
+          "id": "B",
+          "text": "只看到恢复任务名称中写了 Success"
+        },
+        {
+          "id": "C",
+          "text": "只让 DNS 返回一个地址，不验证任何服务"
+        },
+        {
+          "id": "D",
+          "text": "验证必要的数据、依赖、身份、网络及关键业务路径，并以约定业务可用时点记录结果"
+        }
+      ],
+      "correct": [
+        "D"
+      ],
+      "explanation": "恢复计算资源是过程的一部分。业务恢复目标应通过预先定义的关键路径和依赖检查确认，并记录数据时点、恢复用时与问题；不能只看基础设施状态。",
+      "optionExplanations": {
+        "A": "VM 运行不证明应用、数据与依赖可用。",
+        "B": "任务完成不保证业务层验证通过。",
+        "C": "解析成功只是依赖链中的一个条件。",
+        "D": "把完成判据对齐到约定的业务恢复范围。"
+      },
+      "references": [
+        {
+          "title": "Site Recovery 演练与完整测试",
+          "url": "https://learn.microsoft.com/en-us/azure/site-recovery/azure-to-azure-tutorial-dr-drill"
+        }
+      ]
+    }
+  ],
+  "papers": {
+    "A": [
+      "Q01",
+      "Q03",
+      "Q05",
+      "Q07",
+      "Q31",
+      "Q33",
+      "Q35",
+      "Q37",
+      "Q39",
+      "Q41",
+      "Q46",
+      "Q47",
+      "Q08",
+      "Q10",
+      "Q12",
+      "Q48",
+      "Q50",
+      "Q52",
+      "Q54",
+      "Q58",
+      "Q59",
+      "Q14",
+      "Q16",
+      "Q18",
+      "Q20",
+      "Q60",
+      "Q62",
+      "Q64",
+      "Q66",
+      "Q68",
+      "Q70",
+      "Q71",
+      "Q72",
+      "Q21",
+      "Q23",
+      "Q25",
+      "Q77",
+      "Q79",
+      "Q81",
+      "Q83",
+      "Q84",
+      "Q85",
+      "Q86",
+      "Q27",
+      "Q29",
+      "Q91",
+      "Q93",
+      "Q95",
+      "Q99",
+      "Q100"
+    ],
+    "B": [
+      "Q02",
+      "Q04",
+      "Q06",
+      "Q32",
+      "Q34",
+      "Q36",
+      "Q38",
+      "Q40",
+      "Q42",
+      "Q43",
+      "Q44",
+      "Q45",
+      "Q09",
+      "Q11",
+      "Q13",
+      "Q49",
+      "Q51",
+      "Q53",
+      "Q55",
+      "Q56",
+      "Q57",
+      "Q15",
+      "Q17",
+      "Q19",
+      "Q61",
+      "Q63",
+      "Q65",
+      "Q67",
+      "Q69",
+      "Q73",
+      "Q74",
+      "Q75",
+      "Q76",
+      "Q22",
+      "Q24",
+      "Q26",
+      "Q78",
+      "Q80",
+      "Q82",
+      "Q87",
+      "Q88",
+      "Q89",
+      "Q90",
+      "Q28",
+      "Q30",
+      "Q92",
+      "Q94",
+      "Q96",
+      "Q97",
+      "Q98"
+    ]
+  },
+  "cases": [
+    {
+      "id": "A",
+      "firstQuestionId": "Q46",
+      "questionIds": [
+        "Q46",
+        "Q47"
+      ],
+      "title": "实验与生产授权及策略拒绝"
+    },
+    {
+      "id": "B",
+      "firstQuestionId": "Q58",
+      "questionIds": [
+        "Q58",
+        "Q59"
+      ],
+      "title": "受限子网访问与次区域读取"
+    },
+    {
+      "id": "C",
+      "firstQuestionId": "Q73",
+      "questionIds": [
+        "Q73",
+        "Q74",
+        "Q75",
+        "Q76"
+      ],
+      "title": "容器灰度/缩放与 Web 备份/TLS"
+    },
+    {
+      "id": "D",
+      "firstQuestionId": "Q87",
+      "questionIds": [
+        "Q87",
+        "Q88",
+        "Q89",
+        "Q90"
+      ],
+      "title": "Hub-Spoke DNS、NVA、NSG 会话与探测"
+    },
+    {
+      "id": "E",
+      "firstQuestionId": "Q99",
+      "questionIds": [
+        "Q99",
+        "Q100"
+      ],
+      "title": "RPO/RTO 计算及业务验证"
+    }
+  ]
+}

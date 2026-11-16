@@ -10,6 +10,7 @@
 | AZ-305 | [学习指引](exams/az-305.md) |
 | DP-300 | [学习指引](exams/dp-300.md) |
 | 手工学习记录 | [复盘模板](review.md) |
+| 维护题库内容 | [bank.json](../content/az-104/bank.json)，修改后执行 `pnpm build`；Markdown 为自动生成阅读版 |
 | 前端架构、数据生成与验证 | [开发说明](development.md) |
 
 网页中的作答记录保存在当前浏览器，不会自动写入手工复盘模板。
