@@ -2,7 +2,7 @@ import { randomUUID } from 'node:crypto';
 import { mkdir, readFile, rename, rm, writeFile } from 'node:fs/promises';
 import { basename, dirname, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { exams, examFor } from '../web/src/exams.js';
+import { exams, examFor } from '../frontend/src/quiz/exams.js';
 import { compileBank } from './bank-source.mjs';
 import { renderAnswers, renderQuestions } from './render-bank.mjs';
 
@@ -48,7 +48,7 @@ export async function buildBank({ directory = root, check = false, examId = 'az-
   } else {
     for (const [relative, content] of documents) await writeGenerated(resolve(directory, relative), content);
   }
-  await writeGenerated(resolve(directory, `web/data/${examId}.json`), `${JSON.stringify(bank, null, 2)}\n`);
+  await writeGenerated(resolve(directory, `frontend/public/data/${examId}.json`), `${JSON.stringify(bank, null, 2)}\n`);
   return bank;
 }
 

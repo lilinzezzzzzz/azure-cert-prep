@@ -4,22 +4,17 @@
 
 ## 职责与数据流
 
-`content/<exam-id>/bank.json → 校验与规范化 → 同目录 Markdown 阅读版 + web/data/<exam-id>.json → web/src/app.js`
+`content/<exam-id>/bank.json → 校验与规范化 → Markdown 阅读版 + frontend/public/data/<exam-id>.json → frontend/dist/`
 
-每门考试独立的 bank.json 是唯一维护源：[AZ-104](../content/az-104/bank.json)、[DP-300](../content/dp-300/bank.json)。题目和答案 Markdown 是纳入 Git 的生成阅读版，页面 JSON 是被 Git 忽略的运行产物。启动服务和 `pnpm build` 都从唯一源生成它们，不再解析 Markdown 作为题库输入。
+每门考试独立的 `bank.json` 是唯一维护源。题目和答案的 Markdown 阅读版纳入 Git，浏览器题库 JSON 与 Vite 产物由构建生成。
 
-- `web/src/exams.js`：允许的考试标识、显示信息、领域顺序与稳定存储键；构建与页面共用。
-- `scripts/bank-source.mjs`：JSON 边界校验、规范化、内容版本计算和既有前端契约编译。
-- `scripts/render-bank.mjs`：从同一份题库生成题目与答案 Markdown、领域分布、案例导航和混合卷表。
-- `scripts/build-bank.mjs`：读取唯一源，写入生成产物；内容未变时不重写文件，更新时通过同目录临时文件与重命名逐文件原子替换。
+- `frontend/src/App.tsx` 加载并核对题库，`Workbench.tsx` 管理页面、场次和保存提示。
+- `frontend/src/pages/` 提供学习总览、设置、作答和复盘。通用交互使用 Semi Design，题号、案例和解析使用练习台组件。
+- `frontend/src/quiz/` 维护共享的考试标识、计分、计时和存储规则。构建脚本也复用考试标识。
+- `scripts/bank-source.mjs` 校验、规范化并编译题库，`scripts/render-bank.mjs` 生成阅读版。
+- `scripts/server.mjs` 为本机后台模式提供 `frontend/dist/` 下的静态文件。
 
-- `web/src/quiz.js`：纯作答状态、选项比较、计分、截止时间和统计；不访问 DOM 或存储。
-- `web/src/storage.js`：localStorage 读写与恢复校验，处理格式损坏、题库版本变化和保存失败。
-- `web/src/ui.js`：安全的 DOM 与行内 Markdown 展示工具。
-- `web/src/app.js`：页面导航、配置表单、作答交互、成绩和复盘。
-- `scripts/server.mjs`：只读本机静态服务，只提供 `web/` 内允许的文件；无业务写入接口。
-
-采用原生 HTML/CSS/JavaScript ES modules，无前端框架或第三方运行依赖。Node 版本使用 nvm 读取根目录 `.nvmrc`；不切换分支或修改全局工具配置。开发和验证前先执行 `nvm use`，缺少该版本时执行 `nvm install`。
+启动和静态部署命令见 [README](../README.md)。本次更改的实施和验证见 [前端迁移计划](frontend-migration.md)。
 
 ## 作答与保存约定
 
@@ -61,7 +56,7 @@ AZ-104 存储键仍为 `azure-cert-prep:az104:v1`，DP-300 使用 `azure-cert-pr
 
 ## 生成产物与版本兼容
 
-执行 `pnpm build` 更新两份 Markdown 与前端 JSON；提交 `bank.json` 和两份阅读版，不提交 `web/data/*.json`。Markdown 顶部的自动生成提示明确编辑入口。
+执行 `pnpm build:bank` 更新两份 Markdown 和前端 JSON。提交 `bank.json` 与两份阅读版。静态部署目录由 `pnpm build` 生成。Markdown 顶部的自动生成提示明确编辑入口。
 
 `pnpm check` 先验证 JSON 与两份阅读版同步，发现漂移时只报错并提示构建，不覆盖手工修改；同步检查通过后才刷新被忽略的页面数据并运行其他检查。无效源在写入产物前失败。构建不改写 `bank.json`，重复构建得到相同结果。
 
@@ -71,17 +66,17 @@ AZ-104 存储键仍为 `azure-cert-prep:az104:v1`，DP-300 使用 `azure-cert-pr
 
 ## 验证与运行
 
-使用根目录 `pnpm check` 对两门题库执行 JSON/生成文档同步、文档链接、题库契约、JavaScript/Bash 语法和 Node 原生测试。题库测试覆盖字段与关系错误、生成漂移、无效源保护、重复构建和旧进度兼容。浏览器验收覆盖：练习提交与重做、多选、案例前提、模拟考试交卷及计时恢复、错题筛选、刷新续做、窄屏布局和键盘焦点。
+使用根目录 `pnpm check` 检查题库与生成文档同步、文档链接、JavaScript/Bash 语法、TypeScript 和 Vite 构建，并运行 Node 测试。题库测试覆盖字段与关系错误、生成漂移、无效源保护、重复构建和旧进度兼容。浏览器验收覆盖：练习提交与重做、多选、案例前提、模拟考试交卷及计时恢复、错题筛选、刷新续做、窄屏布局和键盘焦点。
 
 首版在 Node 24.22.0 下通过题库、计分和存储测试，并在 Chromium 内验证桌面与 390px 窄屏的主要交互，包括一轮 1 分钟到时自动交卷及 A 卷手动交卷。Safari、真实移动设备与屏幕阅读器未实测；键盘验证覆盖原生选择、Enter 提交、Escape 取消和确认框焦点回退。
 
 2026-11-16 的双题库改造在独立 Chromium 中验证了考试切换、两门草稿隔离、单选/多选与案例、刷新恢复、练习复盘、B 卷交卷，以及切换后的选项和绝对截止时间保持；检查桌面、390px 与 900px 布局。测试使用独立浏览器配置，不能代替用户原浏览器进度恢复验收。
 
-默认地址为 `http://127.0.0.1:4173`。如端口冲突，可在启动前设置 `QUIZ_PORT`；变更端口会变更浏览器保存数据的来源地址。更新题库后运行 `pnpm build` 并刷新页面即可；静态服务每次读取磁盘，无需因此重启。页面没有开发热更新。
+默认地址为 `http://127.0.0.1:4173`。如端口冲突，可在启动前设置 `QUIZ_PORT`；变更端口会变更浏览器保存数据的来源地址。Vite 开发模式支持热更新。开发时修改题库后运行 `pnpm build:bank`。使用后台静态服务时，先完成一次新的 `pnpm build` 再刷新页面。
 
 ## 后台服务管理
 
-根目录 `frontend.sh` 提供 start/status/stop/restart，自动加载 `${NVM_DIR:-$HOME/.nvm}/nvm.sh` 并使用 `.nvmrc`。不自动安装缺失的 Node 版本；首次需要由开发者执行 `nvm install`。脚本直接启动 Node，避免把 pnpm 包装进程误当作服务 PID。
+根目录 `frontend.sh` 提供 start/status/stop/restart。后台服务读取已有的 `frontend/dist/`，首次启动前执行 `pnpm build`。脚本自动加载 `${NVM_DIR:-$HOME/.nvm}/nvm.sh` 并使用 `.nvmrc`。不自动安装缺失的 Node 版本；首次需要由开发者执行 `nvm install`。脚本直接启动 Node，避免把 pnpm 包装进程误当作服务 PID。
 
 后台 Node 通过独立进程会话启动，标准输入关闭、输出写入日志，并解除与启动器的等待关系；启动命令结束或终端关闭后，服务继续运行。
 

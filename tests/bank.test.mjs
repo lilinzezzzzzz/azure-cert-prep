@@ -4,8 +4,8 @@ import { createHash } from 'node:crypto';
 import { readFile } from 'node:fs/promises';
 import { compileBank } from '../scripts/bank-source.mjs';
 import { renderAnswers, renderQuestions } from '../scripts/render-bank.mjs';
-import { assertBank } from '../web/src/quiz.js';
-import { openProgressStore, STORAGE_KEY, validateProgress } from '../web/src/storage.js';
+import { assertBank } from '../frontend/src/quiz/quiz.js';
+import { openProgressStore, STORAGE_KEY, validateProgress } from '../frontend/src/quiz/storage.js';
 import { loadBank, MemoryStorage, sourceBank } from './fixtures.mjs';
 
 let bank;

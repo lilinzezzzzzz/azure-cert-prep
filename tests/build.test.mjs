@@ -7,7 +7,7 @@ import { buildBank } from '../scripts/build-bank.mjs';
 import { compileBank } from '../scripts/bank-source.mjs';
 import { sourceBank } from './fixtures.mjs';
 
-const artifacts = ['content/az-104/questions.md', 'content/az-104/answers.md', 'web/data/az-104.json'];
+const artifacts = ['content/az-104/questions.md', 'content/az-104/answers.md', 'frontend/public/data/az-104.json'];
 
 async function project(context) {
   const directory = await mkdtemp(join(tmpdir(), 'agent-task.'));

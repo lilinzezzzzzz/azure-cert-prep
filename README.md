@@ -4,21 +4,17 @@
 
 ## 本地运行
 
-需要 Node.js 24 和 pnpm 10，Node 版本由 nvm 和 [.nvmrc](.nvmrc) 管理，pnpm 版本记录在 `package.json`。项目无第三方运行依赖，无需安装项目依赖包。
+使用 [.nvmrc](.nvmrc) 指定的 Node.js 24，以及 `package.json` 指定的 pnpm。首次运行时安装依赖。
 
 ```sh
-nvm install              # 首次准备 Node 版本
-./frontend.sh start       # 后台启动，自动加载 nvm
-./frontend.sh status      # 查看进程、地址与就绪状态
-./frontend.sh restart     # 重启，默认沿用已记录端口
-./frontend.sh stop        # 优雅停止
+nvm install
+pnpm install --frozen-lockfile
+pnpm dev
 ```
 
-打开终端显示的 [本机页面](http://127.0.0.1:4173)。页面的“考试题库”可选择考试后点击“切换”；也可直接打开 [DP-300](http://127.0.0.1:4173/?exam=dp-300)。不带参数仍默认 AZ-104。服务默认只监听 `127.0.0.1`，启动时从 `content/<exam-id>/bank.json` 校验并生成两门考试的 Markdown 阅读版和前端题库数据。后台进程记录和日志分别位于 `.runtime/frontend.pid` 与 `.runtime/frontend.log`，均不提交 Git。
+打开终端显示的 [本机页面](http://127.0.0.1:4173/)。可在页面用“考试题库”切换，或直接打开 [DP-300](http://127.0.0.1:4173/?exam=dp-300)。不带参数时默认使用 AZ-104。
 
-自定义端口使用 `QUIZ_PORT=4180 ./frontend.sh start`；之后 `status`、`stop` 和不带新端口的 `restart` 使用记录中的端口。脚本仅管理自己启动并通过身份校验的本项目进程，端口被手工 `pnpm dev` 或其他程序占用时会报错，不会结束占用者。`status` 返回 0 表示运行就绪、3 表示未运行、1 表示异常。
-
-需要前台开发时仍可执行 `nvm use`、`pnpm dev`，使用 Ctrl+C 停止该前台进程。
+如需在后台运行本机构建，请先执行 `pnpm build`，再用 `./frontend.sh start`。该脚本还支持 `status`、`restart` 和 `stop`。前台和后台默认都使用 `127.0.0.1:4173`，一次启动其中一种。可在启动命令前设置 `QUIZ_PORT=4180` 来更换端口。
 
 进度保存在当前浏览器、当前来源地址的 localStorage。两门考试分别保存场次、错题、标记和成绩，切换考试不清除另一门进度；各自最多保留一个进行中场次。切换不暂停模考计时，回来时超时会自动交卷。刷新与重新启动服务可以继续；清理站点数据、使用隐私窗口、换浏览器或换端口不会共享原记录。模拟考试退出页面后倒计时仍继续，到期后再次进入会自动交卷。保存失败时页面会明确提示。
 
@@ -39,8 +35,12 @@ content/az-104/ 或 content/dp-300/
   answers.md         自动生成的答案阅读版，纳入 Git
 docs/                学习计划、注册流程、复盘记录及开发说明
   exams/             AZ-104 / AZ-305 / DP-300 学习指引
-web/                 页面、样式与浏览器代码
-  data/              启动/构建生成的 JSON，不手工编辑、不提交
+frontend/            React、TypeScript、Vite 与 Semi Design
+  src/pages/         总览、练习设置、作答和复盘
+  src/components/    可复用的 UI
+  src/quiz/          题库读取、计分规则和浏览器存储
+  public/data/       构建生成的题库 JSON
+  dist/              可部署的静态产物
 scripts/             题库转换、检查及本机静态服务
 tests/               题库契约、计分、计时和存储恢复测试
 ```
@@ -50,11 +50,16 @@ tests/               题库契约、计分、计时和存储恢复测试
 ## 维护与检查
 
 ```sh
-pnpm build   # 校验 bank.json，生成 Markdown 和前端 JSON
-pnpm test    # Node 原生测试
-pnpm check   # JSON/Markdown 同步、文档链接、语法与测试检查
+pnpm build:bank # 校验 bank.json 并生成 Markdown 与前端题库 JSON
+pnpm build      # 生成题库、检查 TypeScript 并构建静态站点
+pnpm test       # 构建后运行 Node 测试
+pnpm check      # 检查同步、文档、语法和类型，构建后运行测试
 ```
 
-修改题目时只编辑对应的 [AZ-104 bank.json](content/az-104/bank.json) 或 [DP-300 bank.json](content/dp-300/bank.json)，保持题号稳定，再执行 `pnpm build`。其中包含题干、选项、答案、解析、参考链接、领域、A/B 卷及案例配置；各题库的两份 Markdown 与 `web/data/<exam-id>.json` 均自动生成。`pnpm check` 会拒绝过期或被手工修改的 Markdown，不会直接覆盖这些修改。
+修改题目时只编辑对应的 [AZ-104 bank.json](content/az-104/bank.json) 或 [DP-300 bank.json](content/dp-300/bank.json)，保持题号稳定，再执行 `pnpm build:bank`。其中包含题干、选项、答案、解析、参考链接、领域、A/B 卷及案例配置；各题库的两份 Markdown 与 `frontend/public/data/<exam-id>.json` 均自动生成。`pnpm check` 会拒绝过期或被手工修改的 Markdown，不会直接覆盖这些修改。
 
 题库内容版本由构建计算，JSON 字段重排不会改变版本。AZ-104 格式迁移保持既有版本 `69176a370677e2cb` 和完整前端数据一致，浏览器里的作答进度、标记与历史成绩无需重置。真正修改题目内容后会生成新版本，旧记录仍按页面既有的版本变化提示处理。
+
+## 静态部署
+
+运行 `pnpm build`，将 `frontend/dist/` 的内容发布到静态托管服务。构建产物包含页面、样式、JavaScript 和两门题库。发布到 GitHub Pages 时，把这个目录作为部署产物即可，资源路径支持仓库子目录。在线站点和本机地址分别保存浏览器进度。

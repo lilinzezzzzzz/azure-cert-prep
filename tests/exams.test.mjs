@@ -6,9 +6,9 @@ import { tmpdir } from 'node:os';
 import { compileBank } from '../scripts/bank-source.mjs';
 import { buildBank, buildBanks } from '../scripts/build-bank.mjs';
 import { renderAnswers, renderQuestions } from '../scripts/render-bank.mjs';
-import { examFor, progressKey } from '../web/src/exams.js';
-import { assertBank, createSession, finishSession, updateAnswer } from '../web/src/quiz.js';
-import { emptyProgress, openProgressStore, STORAGE_KEY, validateProgress } from '../web/src/storage.js';
+import { examFor, progressKey } from '../frontend/src/quiz/exams.js';
+import { assertBank, createSession, finishSession, updateAnswer } from '../frontend/src/quiz/quiz.js';
+import { emptyProgress, openProgressStore, STORAGE_KEY, validateProgress } from '../frontend/src/quiz/storage.js';
 import { loadBank, MemoryStorage, sourceBank } from './fixtures.mjs';
 
 test('DP-300 使用共用契约，覆盖五个领域、独立试卷及完整案例', async () => {
@@ -131,7 +131,7 @@ test('两库批量构建与检查完整，目录与 id 不符时保留产物', a
   const banks = await buildBanks({ directory });
   assert.deepEqual(banks.map(b => b.id), ['az-104', 'dp-300']);
   await buildBanks({ directory, check: true });
-  const target = join(directory, 'web/data/dp-300.json');
+  const target = join(directory, 'frontend/public/data/dp-300.json');
   const before = await readFile(target, 'utf8');
   assert.equal(JSON.parse(before).id, 'dp-300');
   await writeFile(join(directory, 'content/dp-300/bank.json'), JSON.stringify(await sourceBank()));

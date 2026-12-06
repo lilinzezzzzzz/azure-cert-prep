@@ -1,7 +1,7 @@
 import test, { before } from 'node:test';
 import assert from 'node:assert/strict';
-import { createSession, finishSession, recordFinished, submitPractice, updateAnswer } from '../web/src/quiz.js';
-import { emptyProgress, openProgressStore, STORAGE_KEY, validateProgress } from '../web/src/storage.js';
+import { createSession, finishSession, recordFinished, submitPractice, updateAnswer } from '../frontend/src/quiz/quiz.js';
+import { emptyProgress, openProgressStore, STORAGE_KEY, validateProgress } from '../frontend/src/quiz/storage.js';
 import { loadBank, MemoryStorage } from './fixtures.mjs';
 
 let bank;

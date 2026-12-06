@@ -1,5 +1,5 @@
 import { createHash } from 'node:crypto';
-import { examFor } from '../web/src/exams.js';
+import { examFor } from '../frontend/src/quiz/exams.js';
 
 const questionIds = Array.from({ length: 100 }, (_, index) => `Q${String(index + 1).padStart(2, '0')}`);
 const isRecord = (value) => value !== null && typeof value === 'object' && !Array.isArray(value);

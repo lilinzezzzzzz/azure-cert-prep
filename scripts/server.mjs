@@ -2,11 +2,13 @@ import { createServer } from 'node:http';
 import { readFile, realpath, stat } from 'node:fs/promises';
 import { extname, resolve, sep } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { buildBanks, root } from './build-bank.mjs';
+import { root } from './build-bank.mjs';
 
 const mimeTypes = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.css': 'text/css; charset=utf-8', '.json': 'application/json; charset=utf-8', '.svg': 'image/svg+xml' };
 
-export function createStaticServer(directory = resolve(root, 'web')) {
+const outputDirectory = resolve(root, 'frontend/dist');
+
+export function createStaticServer(directory = outputDirectory) {
   return createServer(async (request, response) => {
     const headers = {
       'Cache-Control': 'no-store',
@@ -39,9 +41,14 @@ export function createStaticServer(directory = resolve(root, 'web')) {
 if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
   const port = Number(process.env.QUIZ_PORT ?? 4173);
   if (!Number.isInteger(port) || port < 1 || port > 65535) throw new Error('QUIZ_PORT 必须为 1–65535 的整数');
-  const banks = await buildBanks();
+  for (const file of ['index.html', 'data/az-104.json', 'data/dp-300.json']) {
+    const asset = await stat(resolve(outputDirectory, file)).catch((error) => {
+      if (error.code !== 'ENOENT') throw error;
+    });
+    if (!asset?.isFile()) throw new Error('前端构建产物不完整，请先运行 pnpm build');
+  }
   const server = createStaticServer();
   server.on('error', (error) => { console.error(`本机服务启动失败：${error.message}`); process.exitCode = 1; });
-  server.listen(port, '127.0.0.1', () => console.log(`Azure 认证练习台 · ${banks.map((bank) => `${bank.id}: ${bank.questions.length} 题`).join(' / ')}\nLocal: http://127.0.0.1:${port}`));
+  server.listen(port, '127.0.0.1', () => console.log(`Azure 认证练习台\nLocal: http://127.0.0.1:${port}`));
   for (const signal of ['SIGINT', 'SIGTERM']) process.once(signal, () => server.close());
 }

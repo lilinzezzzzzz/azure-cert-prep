@@ -22,6 +22,9 @@ Desktop.ini
 
 # 前端生成数据与本地开发产物
 node_modules/
-web/data/*.json
+.pnpm-store/
+frontend/public/data/
+frontend/dist/
+web/data/
 coverage/
 .runtime/
