@@ -1,5 +1,7 @@
 # 认证练习台
 
+[在线练习 AZ-104](https://lilinzezzzzzz.github.io/azure-cert-prep/?exam=az-104) · [在线练习 DP-300](https://lilinzezzzzzz.github.io/azure-cert-prep/?exam=dp-300)
+
 面向 Microsoft Azure 认证考试的独立中文练习工具，支持 AZ-104 和 DP-300，每门各 100 道原创题。包含定向练习、每门两套 50 题模拟卷、错题与犹豫题复习，以及成绩复盘。作答和进度保存在当前浏览器，使用时无需账号或 Azure 凭据。
 
 | 题库 | 题目 | 答案与解析 |
