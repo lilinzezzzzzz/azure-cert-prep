@@ -73,7 +73,7 @@ export default function QuizPage({
           <div className="question-meta">
             <div className="badge-row">
               <strong className="question-id">{question.id}</strong>
-              <Tag color="teal">{domain?.label}</Tag>
+              <Tag color="blue">{domain?.label}</Tag>
               <Tag>{multiple ? '多选题' : '单选题'}</Tag>
             </div>
             <Button theme="outline" aria-pressed={marked} onClick={onMark}>{marked ? '已标记犹豫' : '标记犹豫'}</Button>
