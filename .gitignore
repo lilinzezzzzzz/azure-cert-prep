@@ -25,6 +25,5 @@ node_modules/
 .pnpm-store/
 frontend/public/data/
 frontend/dist/
-web/data/
 coverage/
 .runtime/
