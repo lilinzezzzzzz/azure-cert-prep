@@ -31,8 +31,8 @@ export default function AppShell({
     <div className="app-layout">
       <aside className="sidebar">
         <button className="brand" type="button" onClick={onHome}>
-          <span className="brand-mark" aria-hidden="true">az</span>
-          <span className="brand-text">Azure Prep<small>认证练习台</small></span>
+          <span className="brand-mark" aria-hidden="true">cp</span>
+          <span className="brand-text">Cert Prep<small>认证练习台</small></span>
         </button>
         <form className="course-picker" aria-labelledby="exam-picker-label" onSubmit={(event) => {
           event.preventDefault();
@@ -73,7 +73,16 @@ export default function AppShell({
           {notice && <div className="notice" role="alert"><span>{notice}</span><Button onClick={onRefresh}>刷新页面</Button></div>}
           {children}
         </main>
-        <footer className="page-footer">原创练习用于补学与复盘，计分不等同于微软正式考试。</footer>
+        <footer className="page-footer">
+          <span>原创练习用于补学与复盘，计分不等同于微软正式考试。</span>
+          {import.meta.env.PROD && (
+            <div className="license-links">
+              <a href={`${import.meta.env.BASE_URL}LICENSE-MIT.txt`}>代码许可</a>
+              <a href={`${import.meta.env.BASE_URL}LICENSE-CC-BY-4.0.txt`}>题库 © 2026 lilinzezzzzzz · CC BY 4.0</a>
+              <a href={`${import.meta.env.BASE_URL}THIRD_PARTY_NOTICES.txt`}>第三方许可</a>
+            </div>
+          )}
+        </footer>
       </div>
     </div>
   );

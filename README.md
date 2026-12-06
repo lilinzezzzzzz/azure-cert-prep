@@ -1,6 +1,13 @@
-# Azure 认证练习台
+# 认证练习台
 
-支持 AZ-104 与 DP-300，每门各 100 道原创中文题，复用同一套本地刷题与模拟考试页面。支持定向练习、两套 50 题模拟卷、错题与犹豫题复习、成绩复盘，以及浏览器内进度保存。
+面向 Microsoft Azure 认证考试的独立中文练习工具，支持 AZ-104 和 DP-300，每门各 100 道原创题。包含定向练习、每门两套 50 题模拟卷、错题与犹豫题复习，以及成绩复盘。作答和进度保存在当前浏览器，使用时无需账号或 Azure 凭据。
+
+| 题库 | 题目 | 答案与解析 |
+| --- | --- | --- |
+| AZ-104 | [阅读题目](content/az-104/questions.md) | [查看答案与解析](content/az-104/answers.md) |
+| DP-300 | [阅读题目](content/dp-300/questions.md) | [查看答案与解析](content/dp-300/answers.md) |
+
+题目与解析依据 Microsoft Learn 的公开资料编写，具体来源见各题解析。本项目独立维护，与 Microsoft 无隶属、赞助或背书关系。Microsoft 和 Azure 是 Microsoft 集团公司的商标。
 
 ## 本地运行
 
@@ -62,4 +69,12 @@ pnpm check      # 检查同步、文档、语法和类型，构建后运行测�
 
 ## 静态部署
 
-运行 `pnpm build`，将 `frontend/dist/` 的内容发布到静态托管服务。构建产物包含页面、样式、JavaScript 和两门题库。发布到 GitHub Pages 时，把这个目录作为部署产物即可，资源路径支持仓库子目录。在线站点和本机地址分别保存浏览器进度。
+运行 `pnpm build`，可将 `frontend/dist/` 发布到静态托管服务。构建产物包含页面、样式、JavaScript、两门题库和许可声明，支持托管在仓库子路径下。在线站点和本机地址分别保存浏览器进度。
+
+在 GitHub 仓库的 **Settings → Pages** 中将 **Source** 选为 **GitHub Actions**。[Pages 工作流](.github/workflows/pages.yml) 会在 `main` 更新时安装锁定依赖、构建并发布 `frontend/dist/`，也可从 **Actions** 手动运行。发布状态和站点地址在 **Settings → Pages** 查看。
+
+## 许可证
+
+- 软件源代码和使用、开发说明按 [MIT](LICENSE) 授权。
+- 原创题目、选项、答案和解析按 [CC BY 4.0](content/LICENSE) 授权，适用于两门题库中的 JSON、Markdown 阅读版及网站上展示的题库内容。转载或改编时请署名 **lilinzezzzzzz／认证练习台**，附来源和许可证链接，并标明修改。
+- 第三方依赖沿用各自的许可证。构建时会生成 `frontend/dist/THIRD_PARTY_NOTICES.txt`，与站点一起发布。

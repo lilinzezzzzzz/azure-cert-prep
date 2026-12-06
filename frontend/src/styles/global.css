@@ -45,6 +45,7 @@
   .topbar { min-block-size: 76px; padding: 18px 40px; border-block-end: 1px solid var(--line); background: #fff; display: flex; justify-content: space-between; gap: 24px; align-items: center; color: var(--muted); font-size: 12px; }
   .breadcrumb-divider { display: inline-block; margin-inline: 13px; color: #bdc7cc; }
   .page-footer { display: flex; gap: 16px; justify-content: space-between; color: var(--muted); font-size: 11px; padding: 18px 40px; border-block-start: 1px solid var(--line); }
+  .license-links { display: flex; flex-wrap: wrap; gap: 4px 14px; }
   .stats-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 16px; margin-block: 28px 36px; }
   .mode-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 20px; }
   .domain-grid { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 14px; }

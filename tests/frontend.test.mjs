@@ -65,6 +65,17 @@ test('服务脚本可从其他目录启动、查询、重复启动、沿用端�
   assert.equal(processGroups[1], firstPid, '服务应拥有独立进程组，避免启动会话退出时被连带终止');
   assert.match((await run('status')).stdout, new RegExp(`127.0.0.1:${port}`));
   assert.equal((await (await fetch(`http://127.0.0.1:${port}/data/az-104.json`)).json()).questions.length, 100);
+  const notices = new Map([
+    ['LICENSE-MIT.txt', /MIT License/],
+    ['LICENSE-CC-BY-4.0.txt', /Attribution 4\.0 International/],
+    ['THIRD_PARTY_NOTICES.txt', /@douyinfe\/semi-ui/],
+  ]);
+  for (const [file, expected] of notices) {
+    const response = await fetch(`http://127.0.0.1:${port}/${file}`);
+    assert.equal(response.status, 200);
+    assert.match(response.headers.get('content-type'), /^text\/plain/);
+    assert.match(await response.text(), expected);
+  }
   assert.equal((await run('start', { QUIZ_PORT: port })).code, 0);
   assert.equal((await readFile(statePath, 'utf8')).split('\n')[0], firstPid);
   const restarted = await run('restart');
